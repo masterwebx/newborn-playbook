@@ -847,6 +847,104 @@
       font-size: 1.15rem;
     }
 
+    /* Positions Page */
+    .video-banner {
+      background: linear-gradient(135deg, var(--surface-sage) 0%, #FFFFFF 100%);
+      border: 1px solid #D2E0D8;
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      margin: 24px 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .video-banner h1 {
+      margin: 4px 0 6px;
+      font-size: clamp(1.55rem, 3.2vw, 2.05rem);
+      line-height: 1.18;
+    }
+
+    .video-banner p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      max-width: 500px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .rule-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .rule-tile strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+    }
+
+    .pos-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pos-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pill-epi { background: #E7F0EC; color: #2D5245; }
+    .pill-unmed { background: #FBF0D5; color: #8A5B10; }
+    .pill-partner { background: #F6EBF0; color: #7C3D5A; }
+
+    .ts-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sage);
+      background: var(--surface-sage);
+      padding: 5px 11px;
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid #D2E0D8;
+      transition: all 0.15s ease;
+    }
+
+    .ts-link:hover {
+      background: var(--sage);
+      color: #FFFFFF;
+      border-color: var(--sage);
+    }
+
+    @media (max-width: 680px) {
+      .rules-grid { grid-template-columns: 1fr; }
+      .mode-btn { padding: 6px 10px; font-size: 0.8rem; }
+    }
+
     .disclaimer {
       margin-top: 32px;
       text-align: center;
@@ -875,7 +973,8 @@
     <div class="topbar-inner">
       <div class="brand" id="brandHome">👶 Welcome Home, Baby</div>
       <div class="mode-switch" role="tablist" aria-label="View mode">
-        <button class="mode-btn active" id="modeGuide" role="tab" aria-selected="true">📖 The Guide</button>
+        <button class="mode-btn active" id="modeGuide" role="tab" aria-selected="true">📖 Guide</button>
+        <button class="mode-btn" id="modePositions" role="tab" aria-selected="false">🌿 Positions</button>
         <button class="mode-btn" id="modeLibrary" role="tab" aria-selected="false">🔍 All 143 Notes</button>
       </div>
     </div>
@@ -995,7 +1094,7 @@
               '<strong>Every hour:</strong> sip water and take a bathroom trip—an empty bladder gives baby more room to move down.',
               '<strong>Switch it up:</strong> firm low-back counter-pressure, squeezing a comb in her palm, slow dancing/hip sways, a warm heat pack, or leaning forward over the bed.',
               '<strong>Breathing:</strong> slow deep breaths in, long low exhales out (a relaxed jaw helps relax the pelvic floor).',
-              '<strong>Pushing:</strong> even with an epidural, ask the nurse about side-lying, squatting with a bar, or using a mirror to see progress.'
+              '<strong>Pushing positions:</strong> even with an epidural, you don’t have to stay flat on your back—try side-lying, tug-of-war, supported squat, or all-fours over the bed. <button class="inline-link" id="goPositionsFromLabor" style="background:none;border:none;color:var(--sage);font-weight:700;font-family:inherit;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0">See all 7 hospital pushing positions + video →</button>'
             ]
           },
           {
@@ -1350,8 +1449,131 @@
     let checked = {};
     try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { checked = {}; }
 
-    let currentMode = 'guide'; // 'guide' | 'library'
+    const VIDEO_URL = 'https://youtu.be/v-HoP6KGGVQ?is=mYNdcNBxW7llyk_F';
+    const VIDEO_BASE = 'https://youtu.be/v-HoP6KGGVQ';
+
+    const POSITIONS = [
+      {
+        id: 'laboring-down',
+        num: 'Bonus',
+        title: 'Laboring Down (Before Active Pushing)',
+        tsLabel: '0:50',
+        tsSec: 50,
+        tags: ['epidural'],
+        tint: 'tint-amber',
+        lead: 'If you’re 10 cm dilated (especially with an epidural) and baby is still high, some providers let contractions bring baby lower before you actively push so you save energy.',
+        bullets: [
+          '<strong>Hospital bed setup:</strong> Raise the back of the bed so you’re sitting upright or in a supported squat, using gravity to help baby descend. Pull up the bed’s side pull handles for bracing—or just relax and rest.',
+          '<strong>Pelvis cue:</strong> Angle your <strong>knees closer together</strong> (feet wider) to open the bottom of the pelvis, and use slow, deep labor breathing to breathe baby down.',
+          '<strong>Without an epidural:</strong> If you already feel a strong urge to push, you usually won’t want to wait—just follow your body’s urge.'
+        ]
+      },
+      {
+        id: 'lithotomy',
+        num: 'Position 1',
+        title: 'Classic On-Your-Back (Lithotomy) — Upgraded',
+        tsLabel: '2:05',
+        tsSec: 125,
+        tags: ['epidural', 'unmedicated'],
+        lead: 'The traditional hospital position—chin to chest, holding behind your knees, feet braced in stirrups. Not the most ideal for your pelvic floor, but convenient with an epidural and works for thousands of births.',
+        bullets: [
+          '<strong>Protect your tailbone:</strong> Ask your nurse to tuck a rolled towel or pad <strong>under your butt/hips</strong> so your sacrum (tailbone) has room to move out of the way.',
+          '<strong>Open the pelvic outlet:</strong> Instead of pulling knees super wide, try angling your <strong>knees in and feet wider than your knees</strong> (closed-knee pushing).',
+          '<strong>Trust your instinct:</strong> Some people feel better arching their back or opening their knees—if a position is working well for you, don’t fix what’s not broken.'
+        ]
+      },
+      {
+        id: 'tug-of-war',
+        num: 'Position 2',
+        title: '“Tug of War” with a Bed Sheet',
+        tsLabel: '4:00',
+        tsSec: 240,
+        tags: ['epidural', 'unmedicated', 'partner'],
+        tint: 'tint-blush',
+        lead: 'Works on your back OR in a supported squat! Looping a sheet turns pushing into a downward focus instead of straining into your face.',
+        bullets: [
+          '<strong>How to do it:</strong> Loop a hospital bed sheet under the foot of the bed to pull yourself—or have your <strong>partner, nurse, or doula</strong> hold the other end and gently pull against you during contractions.',
+          '<strong>Keep your mouth open:</strong> Bearing down with a relaxed, open mouth keeps pressure moving downward toward the pelvis instead of feeling like your face is going to explode.',
+          '<strong>Why it helps:</strong> Gives your arms something strong to engage while naturally directing your core pressure downward.'
+        ]
+      },
+      {
+        id: 'supported-squat',
+        num: 'Position 3',
+        title: 'Supported Squat in the “Transformer” Bed',
+        tsLabel: '4:50',
+        tsSec: 290,
+        tags: ['epidural', 'unmedicated'],
+        lead: 'Hospital labor beds transform so you can get upright with gravity—even if your legs feel tired or you have an epidural.',
+        bullets: [
+          '<strong>With an epidural:</strong> Stay seated on the edge of the raised bed using the bed’s handlebars, a <strong>squat bar</strong>, or sheet tug-of-war so the bed supports your weight while you stay upright.',
+          '<strong>Without an epidural:</strong> Lean back against the edge/back of the bed and hold the squat bar or side handlebars so your quads don’t burn out holding your full weight.',
+          '<strong>Good to know:</strong> This also feels great during active labor—not just pushing!'
+        ]
+      },
+      {
+        id: 'partner-squat',
+        num: 'Position 4',
+        title: 'Partner-Supported “Throne” Squat',
+        tsLabel: '6:04',
+        tsSec: 364,
+        tags: ['unmedicated', 'partner'],
+        tint: 'tint-sage',
+        lead: 'A wonderful way for Dad or a birth partner to get hands-on and physically carry part of Mom’s weight.',
+        bullets: [
+          '<strong>How to set it up:</strong> Partner sits behind Mom on the bed like a throne. Mom squats in front, leaning back against the partner with the bed edge behind for stability.',
+          '<strong>Partner power move:</strong> Slide your arms <strong>under her arms</strong> to give her gentle upward lift—and <strong>sway her slowly left and right</strong> so she spends the least energy possible and can focus purely on coping.',
+          '<strong>Switch when needed:</strong> Feet can start to fall asleep in a deep squat, so change positions whenever she gets tired.'
+        ]
+      },
+      {
+        id: 'reverse-squat',
+        num: 'Position 5',
+        title: 'Reverse Squat (Leaning Forward Over the Bed)',
+        tsLabel: '7:15',
+        tsSec: 435,
+        tags: ['unmedicated'],
+        lead: 'Turn around on the bed to use the side rails, handlebars, or raised bed back as a sturdy forward-leaning support.',
+        bullets: [
+          '<strong>How to do it:</strong> Stabilize carefully with the side rails or handlebars, then lean forward over the side—or drape up and over the raised back of the bed.',
+          '<strong>Why it helps:</strong> Lets gravity work with you while taking pressure off your lower back and letting your upper body rest between pushes.'
+        ]
+      },
+      {
+        id: 'side-lying',
+        num: 'Position 6',
+        title: 'Side-Lying Pushing (Epidural Favorite!)',
+        tsLabel: '7:33',
+        tsSec: 453,
+        tags: ['epidural', 'unmedicated', 'partner'],
+        tint: 'tint-sage',
+        lead: 'One of Sarah’s absolute favorites—especially with an epidural when squatting isn’t realistic.',
+        bullets: [
+          '<strong>Rest between contractions:</strong> Lay your top leg up on the bed’s <strong>stirrup</strong> (or pillows / partner) to relax completely between contractions, then pull your leg back and hold under your knee to push.',
+          '<strong>Why it works so well:</strong> Frees up <strong>sacrum (tailbone) mobility</strong> for more space, relieves hip pressure points (just twist your hip slightly every so often), and helps <strong>rotate a baby</strong> who needs to turn.',
+          '<strong>Closed-knee variation (8:38):</strong> Keep your knees closer together while resting your top foot higher/wider to open the bottom of the pelvis even more.'
+        ]
+      },
+      {
+        id: 'all-fours',
+        num: 'Position 7',
+        title: 'All-Fours / Hands & Knees (Sarah’s #1 Pick)',
+        tsLabel: '8:52',
+        tsSec: 532,
+        tags: ['unmedicated', 'epidural'],
+        tint: 'tint-amber',
+        lead: 'The #1 physiologic position recommended by pelvic floor therapists—full tailbone movement, gravity working for you, and strong pelvic floor protection.',
+        bullets: [
+          '<strong>How to position:</strong> On hands and knees, lean slightly back toward your feet, bring your <strong>knees closer together (feet wider)</strong>, and grip the side railings to push.',
+          '<strong>Back cue:</strong> Naturally <strong>arch your back (“pop your booty up”)</strong> instead of rounding into a cat stretch—that opens the bottom of the pelvis wider.',
+          '<strong>Supported All-Fours (9:40 — even with an epidural!):</strong> Raise the <strong>head of the bed</strong> all the way up and lean/drape your chest over the top of the bed. Great for both labor and pushing when your nurse is comfortable supporting you there.'
+        ]
+      }
+    ];
+
+    let currentMode = 'guide'; // 'guide' | 'positions' | 'library'
     let activeChapter = 'ready';
+    let posFilter = 'all';
     let libFilter = 'all';
     let libQuery = '';
 
@@ -1369,8 +1591,10 @@
       currentMode = mode;
       if (filterBucket) libFilter = filterBucket;
       document.getElementById('modeGuide').classList.toggle('active', mode === 'guide');
+      document.getElementById('modePositions').classList.toggle('active', mode === 'positions');
       document.getElementById('modeLibrary').classList.toggle('active', mode === 'library');
       document.getElementById('modeGuide').setAttribute('aria-selected', mode === 'guide');
+      document.getElementById('modePositions').setAttribute('aria-selected', mode === 'positions');
       document.getElementById('modeLibrary').setAttribute('aria-selected', mode === 'library');
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1519,7 +1743,9 @@
         });
       }
 
-      // Library shortcuts
+      // Library & Positions shortcuts
+      const goPosLabor = document.getElementById('goPositionsFromLabor');
+      if (goPosLabor) goPosLabor.addEventListener('click', () => setMode('positions'));
       const openStageNotes = document.getElementById('openStageNotes');
       if (openStageNotes) openStageNotes.addEventListener('click', () => setMode('library', ch.libraryFilter));
       const openPedNotes = document.getElementById('openPedNotes');
@@ -1620,13 +1846,88 @@
       document.getElementById('backToGuide').addEventListener('click', () => setMode('guide'));
     }
 
+    function renderPositions() {
+      const filters = [
+        { id: 'all', label: `All Positions (${POSITIONS.length})` },
+        { id: 'epidural', label: '✨ Epidural-Friendly' },
+        { id: 'unmedicated', label: '🌿 Unmedicated / Mobile' },
+        { id: 'partner', label: '🤝 Partner-Assisted' }
+      ];
+
+      const list = posFilter === 'all' ? POSITIONS : POSITIONS.filter(p => p.tags.includes(posFilter));
+
+      const tagMeta = {
+        epidural: { label: 'Epidural-Friendly', cls: 'pill-epi' },
+        unmedicated: { label: 'Unmedicated / Mobile', cls: 'pill-unmed' },
+        partner: { label: 'Partner-Assisted', cls: 'pill-partner' }
+      };
+
+      document.getElementById('appRoot').innerHTML = `
+        <section class="video-banner">
+          <div>
+            <div class="chapter-tag">Hospital Bed Pushing Guide · Video Reference</div>
+            <h1>How to Push in a Hospital Bed</h1>
+            <p>Every position, bed setup, and pelvic-floor tip demonstrated by L&amp;D nurse Sarah Lavonne (Bundle Birth)—whether you have an epidural or not.</p>
+          </div>
+          <a class="btn btn-primary" href="${VIDEO_URL}" target="_blank" rel="noopener">▶ Watch Full Video (11 min) ↗</a>
+        </section>
+
+        <div class="section-heading">4 Golden Rules From the Video</div>
+        <div class="rules-grid">
+          <div class="rule-tile"><strong>⏱ Switch every ~30 minutes</strong>Changing positions while pushing protects your pelvic floor and creates new space for baby.</div>
+          <div class="rule-tile"><strong>📐 Knees in, feet wide</strong>Angling knees closer together with feet wider opens the bottom of the pelvis (pelvic outlet).</div>
+          <div class="rule-tile"><strong>🌬 Keep your mouth open</strong>Relaxing your jaw and mouth sends pushing pressure down instead of into your face.</div>
+          <div class="rule-tile"><strong>💛 Trust Mom’s instinct</strong>You have options—and if a position feels good and is working, don’t fix what’s not broken.</div>
+        </div>
+
+        <div class="lib-tabs">
+          ${filters.map(f => `<button class="lib-tab ${f.id === posFilter ? 'active' : ''}" data-pos="${f.id}">${f.label}</button>`).join('')}
+        </div>
+
+        <div class="essentials-stack">
+          ${list.map(p => `
+            <article class="essential-card ${p.tint || ''}">
+              <div class="pos-card-head">
+                <div>
+                  <div class="chapter-tag" style="margin-bottom:4px">${p.num}</div>
+                  <h3>${p.title}</h3>
+                </div>
+                <a class="ts-link" href="${VIDEO_BASE}?t=${p.tsSec}" target="_blank" rel="noopener">▶ Watch at ${p.tsLabel} ↗</a>
+              </div>
+              <div class="pos-badges">
+                ${p.tags.map(t => `<span class="pill ${tagMeta[t].cls}">${tagMeta[t].label}</span>`).join('')}
+              </div>
+              <p class="essential-lead">${p.lead}</p>
+              <ul class="clean-list">${p.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+            </article>
+          `).join('')}
+        </div>
+
+        <div style="margin-top:26px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+          <button class="btn" id="backToLabor">← Back to Labor Day Chapter</button>
+          <a class="btn btn-primary" href="${VIDEO_URL}" target="_blank" rel="noopener">▶ Open Full Video on YouTube ↗</a>
+        </div>
+        <p class="disclaimer">Adapted from “How to Push in a Hospital Bed” by Sarah Lavonne (Bundle Birth). For educational purposes only—always check with your OB, midwife, or L&amp;D nurse.</p>
+      `;
+
+      document.querySelectorAll('[data-pos]').forEach(btn => {
+        btn.addEventListener('click', () => { posFilter = btn.dataset.pos; renderPositions(); });
+      });
+      document.getElementById('backToLabor').addEventListener('click', () => {
+        activeChapter = 'labor';
+        setMode('guide');
+      });
+    }
+
     function render() {
       if (currentMode === 'guide') renderGuide();
+      else if (currentMode === 'positions') renderPositions();
       else renderLibrary();
     }
 
     // Top bar wiring
     document.getElementById('modeGuide').addEventListener('click', () => setMode('guide'));
+    document.getElementById('modePositions').addEventListener('click', () => setMode('positions'));
     document.getElementById('modeLibrary').addEventListener('click', () => setMode('library'));
     document.getElementById('brandHome').addEventListener('click', () => { activeChapter = 'ready'; setMode('guide'); });
 
