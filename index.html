@@ -3,32 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Newborn Playbook — Step-by-Step Guide for New Parents</title>
+  <title>Welcome Home, Baby — The Calm First-Time Parents' Guide</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FAF7F2;
+      --bg: #FBF8F3;
       --surface: #FFFFFF;
-      --surface-soft: #F3EDE3;
-      --surface-sage: #EEF3F0;
-      --surface-blush: #FBF1EE;
-      --surface-amber: #FDF6E7;
+      --surface-warm: #F4EDE2;
+      --surface-sage: #EDF3EF;
+      --surface-blush: #FAF0EC;
+      --surface-amber: #FCF5E6;
       --surface-red: #FDF2F2;
-      --ink: #242321;
-      --ink-muted: #5C5954;
-      --ink-soft: #858079;
-      --sage: #3B5B4F;
-      --sage-light: #52796B;
-      --terracotta: #C26D57;
-      --amber: #B88028;
-      --red: #B63A3A;
-      --border: #E8E0D4;
-      --shadow-sm: 0 2px 8px rgba(36, 35, 33, 0.04);
-      --shadow-md: 0 8px 24px rgba(36, 35, 33, 0.07);
-      --radius: 16px;
-      --radius-sm: 10px;
+      --ink: #23211E;
+      --ink-muted: #58544E;
+      --ink-soft: #878178;
+      --sage: #38594D;
+      --sage-hover: #2C483E;
+      --sage-soft: #DDE8E2;
+      --terracotta: #C26B54;
+      --amber: #A6721E;
+      --red: #B43838;
+      --border: #E9E1D5;
+      --border-soft: #F1EBE1;
+      --shadow-sm: 0 2px 10px rgba(35, 33, 30, 0.04);
+      --shadow-md: 0 10px 30px rgba(35, 33, 30, 0.08);
+      --radius: 20px;
+      --radius-sm: 12px;
     }
 
     * { box-sizing: border-box; }
@@ -38,365 +40,245 @@
       background: var(--bg);
       color: var(--ink);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      line-height: 1.6;
+      font-size: 16px;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
 
     body {
       margin: 0;
-      padding: 0;
+      padding: 0 0 96px;
       min-height: 100vh;
     }
 
     h1, h2, h3, .serif {
       font-family: 'Fraunces', Georgia, serif;
       letter-spacing: -0.015em;
+      font-weight: 500;
     }
 
-    /* Top Hero */
-    .hero {
-      background: linear-gradient(180deg, #F3EDE3 0%, #FAF7F2 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 36px 20px 28px;
-    }
-
-    .container {
-      max-width: 1060px;
-      margin: 0 auto;
-    }
-
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--sage);
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
-      line-height: 1.12;
-      color: var(--ink);
-    }
-
-    .hero-sub {
-      margin: 0;
-      color: var(--ink-muted);
-      max-width: 640px;
-      font-size: 1rem;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-top: 6px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      text-decoration: none;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-md);
-      border-color: #D5C9B8;
-    }
-
-    .btn-red {
-      background: var(--surface-red);
-      border-color: #F0C4C4;
-      color: var(--red);
-    }
-
-    .btn-red:hover {
-      background: #FBE4E4;
-      border-color: #E2A3A3;
-    }
-
-    .btn-sage {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: #FFFFFF;
-    }
-
-    .btn-sage:hover {
-      background: var(--sage-light);
-      border-color: var(--sage-light);
-      color: #FFFFFF;
-    }
-
-    .progress-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--sage);
-    }
-
-    .progress-bar-wrap {
-      width: 72px;
-      height: 7px;
-      background: var(--surface-soft);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      background: var(--sage);
-      width: 0%;
-      transition: width 0.3s ease;
-      border-radius: 999px;
-    }
-
-    /* Sticky Nav */
-    .sticky-nav {
+    /* Top Minimal Header Bar */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(250, 247, 242, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(251, 248, 243, 0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
       padding: 12px 20px;
-    }
-
-    .nav-scroll {
       display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      padding-bottom: 2px;
-    }
-
-    @media (max-width: 768px) {
-      .nav-scroll {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-      }
-      .nav-scroll::-webkit-scrollbar { display: none; }
-    }
-
-    .stage-tab {
-      flex: 0 0 auto;
-      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-warm);
+      padding: 4px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--surface);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
       color: var(--ink-muted);
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
       cursor: pointer;
       transition: all 0.16s ease;
       white-space: nowrap;
     }
 
-    .stage-tab:hover {
-      border-color: var(--sage-light);
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Centered Reading Column */
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Gentle Hero (only shown at top of Guide) */
+    .welcome {
+      padding: 36px 0 24px;
+      text-align: center;
+    }
+
+    .welcome-kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--sage);
+      background: var(--surface-sage);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .welcome h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4.5vw, 2.8rem);
+      line-height: 1.12;
       color: var(--ink);
     }
 
-    .stage-tab.active {
+    .welcome p {
+      margin: 0 auto;
+      max-width: 540px;
+      color: var(--ink-muted);
+      font-size: 1.02rem;
+    }
+
+    /* 6-Chapter Calm Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 8px 0 28px;
+    }
+
+    .step-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+      padding: 12px 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .step-btn:hover {
+      border-color: var(--sage);
+      transform: translateY(-1px);
+    }
+
+    .step-btn.active {
       background: var(--sage);
       border-color: var(--sage);
       color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(59, 91, 79, 0.22);
+      box-shadow: 0 6px 18px rgba(56, 89, 77, 0.22);
     }
 
-    .stage-tab.tab-top10.active {
-      background: var(--amber);
-      border-color: var(--amber);
+    .step-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.72;
     }
 
-    .stage-tab.tab-ped.active {
-      background: var(--terracotta);
-      border-color: var(--terracotta);
-    }
-
-    .tab-count {
-      font-size: 0.74rem;
-      opacity: 0.8;
-      background: rgba(0, 0, 0, 0.06);
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
-
-    .stage-tab.active .tab-count {
-      background: rgba(255, 255, 255, 0.22);
-      opacity: 1;
-    }
-
-    /* Search & Filter Bar */
-    .controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin: 22px 0 20px;
-    }
-
-    .search-wrap {
-      position: relative;
-      flex: 1 1 280px;
-      max-width: 440px;
-    }
-
-    .search-wrap input {
-      width: 100%;
-      padding: 11px 38px 11px 38px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      font-family: inherit;
-      font-size: 0.92rem;
-      color: var(--ink);
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .search-wrap input:focus {
-      border-color: var(--sage);
-      box-shadow: 0 0 0 3px rgba(59, 91, 79, 0.12);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-soft);
-      pointer-events: none;
-      font-size: 0.95rem;
-    }
-
-    .search-clear {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: var(--surface-soft);
-      border: none;
-      color: var(--ink-muted);
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: none;
-      font-size: 0.8rem;
-      line-height: 1;
-    }
-
-    .role-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .role-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 0.8rem;
+    .step-name {
+      font-size: 0.84rem;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      line-height: 1.2;
     }
 
-    .role-pill.active {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #FFFFFF;
-    }
-
-    /* Main Content */
-    main {
-      padding: 0 20px 64px;
-    }
-
-    .stage-header {
+    /* Chapter Header Card */
+    .chapter-hero {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 26px 28px;
+      padding: 28px 30px;
       margin-bottom: 22px;
       box-shadow: var(--shadow-sm);
     }
 
-    .stage-kicker {
+    .chapter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .chapter-tag {
       font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--sage);
-      margin-bottom: 6px;
     }
 
-    .stage-header h2 {
-      margin: 0 0 8px;
-      font-size: clamp(1.45rem, 2.8vw, 2rem);
-      line-height: 1.2;
+    .read-time {
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      font-weight: 500;
     }
 
-    .stage-header p {
+    .chapter-hero h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 3.2vw, 2.05rem);
+      line-height: 1.18;
+    }
+
+    .chapter-hero p {
       margin: 0;
       color: var(--ink-muted);
-      font-size: 0.98rem;
-      max-width: 780px;
+      font-size: 1.01rem;
     }
 
-    /* Two-column upper grid for Checklist + Visual Cheat Sheet */
-    .stage-tools-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 18px;
-      margin-bottom: 26px;
+    .reassurance-note {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-sage);
+      color: var(--sage);
+      font-size: 0.92rem;
+      font-weight: 500;
     }
 
-    .panel {
+    /* Essential Story Cards */
+    .section-heading {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      margin: 28px 0 12px 4px;
+    }
+
+    .essentials-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .essential-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -404,1130 +286,1374 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .panel-sage { background: var(--surface-sage); border-color: #D2E0D8; }
-    .panel-blush { background: var(--surface-blush); border-color: #EFD7CF; }
-    .panel-amber { background: var(--surface-amber); border-color: #EEDEB9; }
-    .panel-red { background: var(--surface-red); border-color: #F0C7C7; }
+    .essential-card.tint-sage { background: var(--surface-sage); border-color: #D2E0D8; }
+    .essential-card.tint-blush { background: var(--surface-blush); border-color: #EED5CC; }
+    .essential-card.tint-amber { background: var(--surface-amber); border-color: #EEDEB8; }
 
-    .panel h3 {
-      margin: 0 0 12px;
-      font-size: 1.15rem;
+    .essential-head {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .panel-sub {
-      margin: -6px 0 14px;
-      font-size: 0.86rem;
+    .essential-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-warm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .essential-card.tint-sage .essential-icon,
+    .essential-card.tint-blush .essential-icon,
+    .essential-card.tint-amber .essential-icon {
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .essential-card h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .essential-lead {
+      margin: 0 0 10px;
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 0.96rem;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 20px;
       color: var(--ink-muted);
+      font-size: 0.95rem;
     }
 
-    /* Checklist */
+    .clean-list li { margin-bottom: 7px; }
+    .clean-list li:last-child { margin-bottom: 0; }
+    .clean-list strong { color: var(--ink); font-weight: 600; }
+
+    /* Compact Comparison Table */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .compare-table th, .compare-table td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    .compare-table th {
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    /* Team Handoff: Dad vs Mom */
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .team-card {
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      border: 1px solid var(--border);
+    }
+
+    .team-dad { background: var(--surface-sage); border-color: #D2E0D8; }
+    .team-mom { background: var(--surface-blush); border-color: #EED5CC; }
+
+    .team-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+    }
+
+    /* Friendly Tight Checklist */
+    .checklist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .checklist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .checklist-top h3 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .check-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sage);
+      background: var(--surface-sage);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
     .checklist {
       list-style: none;
       margin: 0;
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
-    .check-item {
+    .check-row {
       display: flex;
       align-items: flex-start;
-      gap: 11px;
-      padding: 8px 10px;
+      gap: 12px;
+      padding: 11px 13px;
       border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(232, 224, 212, 0.8);
+      background: var(--bg);
+      border: 1px solid var(--border-soft);
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: all 0.15s ease;
     }
 
-    .check-item:hover { background: #FFFFFF; }
+    .check-row:hover { border-color: var(--sage); background: #FFFFFF; }
 
-    .check-item input[type="checkbox"] {
+    .check-row input[type="checkbox"] {
       margin-top: 3px;
-      width: 18px;
-      height: 18px;
+      width: 19px;
+      height: 19px;
       accent-color: var(--sage);
       cursor: pointer;
       flex-shrink: 0;
     }
 
-    .check-item.done .check-text {
+    .check-row.done {
+      background: var(--surface-sage);
+      border-color: #D2E0D8;
+    }
+
+    .check-row.done .check-label {
       text-decoration: line-through;
       color: var(--ink-soft);
     }
 
-    .check-text {
-      font-size: 0.91rem;
+    .check-label {
+      font-size: 0.94rem;
       color: var(--ink);
     }
 
-    .check-text strong { font-weight: 600; }
-
-    /* Comparison / Cheat Sheet Tables */
-    .mini-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      margin-top: 6px;
-    }
-
-    .mini-table th, .mini-table td {
-      text-align: left;
-      padding: 8px 10px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
-      vertical-align: top;
-    }
-
-    .mini-table th {
-      font-weight: 700;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.6);
-    }
-
-    .cheat-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.9rem;
-      color: var(--ink);
-    }
-
-    .cheat-list li { margin-bottom: 7px; }
-
-    .copy-box {
+    /* Copy Script Box */
+    .script-box {
       background: #FFFFFF;
       border: 1px dashed #C7B9A5;
       border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 0.87rem;
+      padding: 13px 15px;
+      font-size: 0.92rem;
       color: var(--ink);
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover { border-color: #CFC3B2; transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(56, 89, 77, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--sage-hover);
+      border-color: var(--sage-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 6px 13px;
       margin-top: 10px;
     }
 
-    .copy-btn {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      padding: 5px 11px;
+    /* Chapter Footer Pager */
+    .chapter-footer {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    /* Section Divider */
-    .section-label {
+    .pager-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .library-nudge {
+      text-align: center;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-warm);
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .library-nudge button {
+      background: none;
+      border: none;
+      color: var(--sage);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0 2px;
+    }
+
+    /* Library View */
+    .library-header {
+      padding: 28px 0 18px;
+    }
+
+    .library-header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.65rem, 3.5vw, 2.2rem);
+    }
+
+    .library-header p {
+      margin: 0;
+      color: var(--ink-muted);
+    }
+
+    .search-box {
+      position: relative;
+      margin: 18px 0 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 42px 13px 42px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--ink);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .search-box input:focus {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(56, 89, 77, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-soft);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface-warm);
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--ink-muted);
+      display: none;
+    }
+
+    .lib-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .lib-tab {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lib-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .lib-count {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    .lib-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .note-accordion {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .note-accordion.is-ped { border-color: #EBC8BC; }
+
+    .note-accordion summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 26px 0 14px;
       gap: 12px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--ink);
     }
 
-    .section-label h3 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
+    .note-accordion summary::-webkit-details-marker { display: none; }
+    .note-accordion summary:hover { background: #FDFBF8; }
 
-    .section-label span {
-      font-size: 0.84rem;
-      color: var(--ink-soft);
-      font-weight: 500;
-    }
-
-    /* Tip Cards Grid */
-    .tips-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 16px;
-    }
-
-    .tip-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
+    .note-summary-left {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
+      gap: 4px;
+    }
+
+    .note-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-warm);
+      color: var(--ink-muted);
+    }
+
+    .pill-top { background: #FBF0D5; color: #8F5F10; }
+    .pill-ped { background: #FBE6DF; color: #A64933; }
+
+    .note-body {
+      padding: 0 18px 16px;
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border-soft);
+      padding-top: 12px;
+    }
+
+    .note-source {
+      margin-top: 10px;
+      font-size: 0.82rem;
+    }
+
+    .note-source a {
+      color: var(--sage);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .note-source a:hover { text-decoration: underline; }
+
+    /* Floating 2 AM Help Button */
+    .fab-2am {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #23211E;
+      color: #FFFFFF;
+      border: none;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(35, 33, 30, 0.28);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .tip-card:hover {
+    .fab-2am:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 14px 34px rgba(35, 33, 30, 0.35);
     }
 
-    .tip-card.is-top10 {
-      border-color: #E5C88B;
-      background: linear-gradient(180deg, #FFFCF5 0%, #FFFFFF 45%);
-    }
-
-    .tip-card.is-ped {
-      border-color: #EBC8BC;
-      background: linear-gradient(180deg, #FFF9F7 0%, #FFFFFF 45%);
-    }
-
-    .tip-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.01em;
-    }
-
-    .badge-top10 { background: #FBF0D5; color: #966414; }
-    .badge-ped { background: #FBE6DF; color: #A64933; }
-    .badge-dad { background: #E7F0EC; color: #2F5246; }
-    .badge-mom { background: #F6EBF0; color: #7C3D5A; }
-    .badge-baby { background: #E9F1FA; color: #2D5A88; }
-    .badge-safety { background: #FCEAEA; color: #A33131; }
-    .badge-stage { background: var(--surface-soft); color: var(--ink-muted); }
-
-    .tip-title {
-      margin: 0 0 8px;
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.08rem;
-      line-height: 1.3;
-      color: var(--ink);
-    }
-
-    .tip-body {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--ink-muted);
-      line-height: 1.58;
-    }
-
-    .tip-body.clamped {
-      display: -webkit-box;
-      -webkit-line-clamp: 4;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .expand-btn {
-      background: none;
-      border: none;
-      padding: 4px 0 0;
-      color: var(--sage);
-      font-family: inherit;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-block;
-    }
-
-    .expand-btn:hover { text-decoration: underline; }
-
-    .tip-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 10px;
-      border-top: 1px solid #F1ECE3;
-      font-size: 0.78rem;
-      color: var(--ink-soft);
-    }
-
-    .tip-footer a {
-      color: var(--sage);
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .tip-footer a:hover { text-decoration: underline; }
-
-    /* Collapsible Extra Group */
-    details.extra-group {
-      margin-top: 24px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 18px;
-    }
-
-    details.extra-group summary {
-      cursor: pointer;
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.08rem;
-      font-weight: 600;
-      color: var(--ink);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    details.extra-group summary::-webkit-details-marker { display: none; }
-    details.extra-group[open] summary { margin-bottom: 16px; }
-
-    /* Stage Footer Navigation */
-    .stage-pager {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 34px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Emergency Modal */
+    /* 2 AM Help Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(25, 24, 22, 0.55);
-      backdrop-filter: blur(4px);
+      background: rgba(25, 24, 22, 0.58);
+      backdrop-filter: blur(5px);
       z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
 
     .modal-backdrop.open { display: flex; }
 
     .modal {
-      background: var(--surface);
-      border-radius: 20px;
-      max-width: 720px;
+      background: var(--bg);
+      border-radius: 22px;
+      max-width: 640px;
       width: 100%;
       max-height: 88vh;
       overflow-y: auto;
-      padding: 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
     }
 
-    .modal-header {
+    .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .modal-header h2 {
+    .modal-head h2 {
       margin: 0;
-      font-size: 1.45rem;
-      color: var(--red);
+      font-size: 1.4rem;
     }
 
     .close-btn {
-      background: var(--surface-soft);
+      background: var(--surface-warm);
       border: none;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       cursor: pointer;
       color: var(--ink);
     }
 
-    .red-grid {
+    .help-tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
     }
 
-    .empty-state {
+    .help-tab {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
       text-align: center;
-      padding: 48px 20px;
+    }
+
+    .help-tab.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .help-tab.tab-red.active {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .help-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--ink-muted);
+      border-radius: 16px;
+      padding: 20px;
     }
 
-    @media (max-width: 640px) {
-      .hero { padding: 24px 16px 20px; }
-      .stage-header { padding: 20px; }
-      .panel { padding: 18px; }
-      .tips-grid { grid-template-columns: 1fr; }
+    .help-card.card-red {
+      background: var(--surface-red);
+      border-color: #F0C6C6;
+    }
+
+    .help-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+    }
+
+    .disclaimer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 680px) {
+      .stepper { grid-template-columns: repeat(3, 1fr); }
+      .team-grid { grid-template-columns: 1fr; }
+      .help-tabs { grid-template-columns: repeat(2, 1fr); }
+      .chapter-hero { padding: 22px 20px; }
+      .essential-card, .checklist-card { padding: 18px 18px; }
+      .fab-2am { bottom: 16px; right: 16px; padding: 11px 16px; font-size: 0.88rem; }
     }
 
     @media print {
-      .sticky-nav, .controls-bar, .hero-actions, .stage-pager, .expand-btn { display: none !important; }
-      .tip-body.clamped { display: block !important; -webkit-line-clamp: unset !important; }
-      body { background: #FFF; }
-      .panel, .tip-card, .stage-header { box-shadow: none; break-inside: avoid; }
+      .topbar, .stepper, .fab-2am, .chapter-footer { display: none !important; }
+      body { background: #FFF; padding: 0; }
     }
   </style>
 </head>
 <body>
 
-  <header class="hero">
-    <div class="container">
-      <div class="hero-top">
-        <div>
-          <div class="hero-badge">👶 Newborn Playbook · 143 Curated Tips Organized by Stage</div>
-          <h1>Welcome Home, Baby</h1>
-          <p class="hero-sub">
-            A calm, step-by-step playbook for new parents—from pre-baby prep and go-time through your first month at home. Checklists save automatically on this device.
-          </p>
-        </div>
-        <div class="hero-actions">
-          <div class="progress-pill" title="Checklist items completed across all stages">
-            <span id="progressLabel">0 / 0 ready</span>
-            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
-          </div>
-          <button class="btn btn-red" id="openRedFlags">🚨 When to Call</button>
-          <button class="btn" onclick="window.print()">🖨️ Print</button>
-        </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome">👶 Welcome Home, Baby</div>
+      <div class="mode-switch" role="tablist" aria-label="View mode">
+        <button class="mode-btn active" id="modeGuide" role="tab" aria-selected="true">📖 The Guide</button>
+        <button class="mode-btn" id="modeLibrary" role="tab" aria-selected="false">🔍 All 143 Notes</button>
       </div>
     </div>
   </header>
 
-  <nav class="sticky-nav" aria-label="Journey stages">
-    <div class="container">
-      <div class="nav-scroll" id="stageTabs"></div>
-    </div>
-  </nav>
+  <main class="wrap" id="appRoot"></main>
 
-  <main class="container">
-    <div class="controls-bar">
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="searchInput" placeholder="Search all 143 tips (swaddle, car seat, colostrum...)" />
-        <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
-      </div>
-      <div class="role-filters" id="roleFilters">
-        <button class="role-pill active" data-role="all">All</button>
-        <button class="role-pill" data-role="dad">🙋‍♂️ Dad's Job</button>
-        <button class="role-pill" data-role="mom">💛 For Mom</button>
-        <button class="role-pill" data-role="baby">👶 For Baby</button>
-        <button class="role-pill" data-role="safety">🛡️ Safety</button>
-      </div>
-    </div>
+  <button class="fab-2am" id="open2am">🌙 2 AM Help</button>
 
-    <div id="contentRoot"></div>
-  </main>
-
-  <!-- Emergency / Red Flags Modal -->
-  <div class="modal-backdrop" id="redFlagsModal" role="dialog" aria-modal="true" aria-labelledby="redFlagsTitle">
+  <!-- 2 AM Quick Help Modal -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="modal">
-      <div class="modal-header">
-        <h2 id="redFlagsTitle">🚨 Quick Safety & When to Call</h2>
-        <button class="close-btn" id="closeRedFlags" aria-label="Close">✕</button>
+      <div class="modal-head">
+        <h2 id="helpTitle">🌙 2 AM Quick Help</h2>
+        <button class="close-btn" id="close2am" aria-label="Close">✕</button>
       </div>
-      <div class="red-grid">
-        <div class="panel panel-amber">
-          <h3>💧 If Her Water Breaks: T.A.C.O.</h3>
-          <ul class="cheat-list">
-            <li><strong>T</strong>ime it broke</li>
-            <li><strong>A</strong>mount (gush or trickle)</li>
-            <li><strong>C</strong>olor (clear, cloudy, or greenish)</li>
-            <li><strong>O</strong>dor</li>
-          </ul>
-          <p style="margin:8px 0 0;font-size:0.86rem;color:var(--ink-muted)">Note all four and call her OB / L&D right away.</p>
-        </div>
-        <div class="panel panel-red">
-          <h3>💛 Call Right Away for Mom</h3>
-          <ul class="cheat-list">
-            <li><strong>Heavy bleeding:</strong> soaking 2+ pads/hour for 1–2 hrs, or big clots (vitals can look normal at first—don't wait!)</li>
-            <li><strong>Postpartum preeclampsia</strong> (up to 6 weeks after birth, even if BP was normal in pregnancy): severe headache, blurred/changed vision, upper belly pain, shortness of breath, high BP, or sudden face/hand swelling.</li>
-            <li><strong>Reduced baby movements</strong> before birth — call immediately.</li>
-          </ul>
-        </div>
-        <div class="panel panel-red">
-          <h3>👶 Call Right Away for Baby</h3>
-          <ul class="cheat-list">
-            <li><strong>Fever ≥ 100.4°F (38°C)</strong> or temp <strong>&lt; 96.8°F (36°C)</strong> in a baby under 3 months — call immediately (don't treat at home first).</li>
-            <li><strong>Trouble breathing</strong> or bluish / grey / purple lips.</li>
-            <li><strong>Unusually hard to wake</strong>, poor feeding, seizures, or fewer wet diapers.</li>
-            <li><strong>Umbilical cord</strong> red, swollen, smelly, or oozing.</li>
-          </ul>
-        </div>
-        <div class="panel panel-sage">
-          <h3>🌙 Safe Sleep ABCs (Every Sleep)</h3>
-          <ul class="cheat-list">
-            <li><strong>A</strong>lone in her own crib or bassinet (room-sharing, not bed-sharing).</li>
-            <li>On her <strong>B</strong>ack, flat &amp; firm surface.</li>
-            <li>In a bare <strong>C</strong>rib — fitted sheet only. No blankets, pillows, bumpers, toys, or inclined sleepers.</li>
-            <li>Room at <strong>68–72°F</strong>; check chest/neck (not hands/feet) for warmth.</li>
-          </ul>
-        </div>
+      <div class="help-tabs" id="helpTabs">
+        <button class="help-tab tab-red active" data-help="call">🚨 When to Call</button>
+        <button class="help-tab" data-help="crying">😭 Crying Baby</button>
+        <button class="help-tab" data-help="sleep">🌙 Safe Sleep</button>
+        <button class="help-tab" data-help="water">💧 Water Broke?</button>
       </div>
+      <div id="helpBody"></div>
     </div>
   </div>
 
   <script src="tips-data.js"></script>
   <script>
-    const STEP0_TIP_TITLES = new Set([
-      "Pack the hospital bag light",
-      "Dad's pre-baby checklist",
-      "Set up the bedroom for recovery",
-      "Set up a bottle station, even if she plans to breastfeed",
-      "Recovery supplies to have at home",
-      "Rear-facing car seat",
-      "Decide the first-hour choices ahead of time",
-      "Send one labor-day text",
-      "Set visitor limits",
-      "Everyday newborn gear worth registering for",
-      "Pick a nasal aspirator you can open and clean",
-      "Check for recalled Target Up & Up baby wipes",
-      "Split the nights when she's breastfeeding",
-      "Be her advocate in labor"
-    ]);
-
-    const STAGES = [
+    const CHAPTERS = [
       {
-        id: 'ready-now',
-        navLabel: '0. Ready Now',
-        tabClass: 'tab-step0',
-        kicker: 'Step 0 · Pre-Baby Readiness Checklist',
-        title: 'Step 0: Get Ready Now (Before Labor Starts)',
-        summary: 'Knock these out together right now while things are calm. Once these boxes are checked, you are truly ready for go-time, the hospital, and walking back through your front door with your newborn.',
-        checklistGroups: [
+        id: 'ready',
+        shortNum: 'Step 0',
+        shortName: 'Get Ready',
+        readTime: '2 min read',
+        title: 'Get Ready Before Labor Starts',
+        intro: 'You don’t need a Pinterest nursery. You only need a few simple stations ready so that when labor starts, you can grab the bags and go—and walk back into a calm home.',
+        reassurance: 'Take a deep breath: you need far less stuff than social media makes it seem. Focus on these 3 setups and you are truly ready.',
+        libraryFilter: 'day-of',
+        essentials: [
           {
-            title: '🚗 Bags, Car & Hospital Logistics',
-            panelClass: 'panel-sage',
-            items: [
-              { id: 's0_bag', text: '<strong>Hospital bags packed &amp; in the car:</strong> her own pillow, ID &amp; insurance card, chapstick, long charger + power bank, dad\'s warm layers/snacks, and baby\'s going-home outfit.' },
-              { id: 's0_carseat', text: '<strong>Rear-facing car seat installed</strong> (check expiration date; fire stations/CPSTs inspect installs for free). Remember: no puffy coats under the straps.' },
-              { id: 's0_route', text: '<strong>Backup route to the hospital</strong> mapped out (in case of traffic or bad weather) &amp; L&amp;D phone number saved in both phones.' },
-              { id: 's0_text', text: '<strong>Pre-write one labor-day text</strong> for the family group chat so Dad can send it once and stay off his phone.' },
-              { id: 's0_snacks', text: '<strong>Light labor snacks packed</strong> (honey sticks, applesauce pouches, granola bars, coconut water) if her care team allows them.' }
+            icon: '🎒',
+            title: 'Pack the Hospital Bag Light',
+            lead: 'Labor nurses say almost everyone overpacks. Stick to the real essentials:',
+            bullets: [
+              '<strong>For Mom:</strong> her own pillow (nurses’ #1 tip), ID &amp; insurance card, chapstick, comfy loose clothes, and a long phone charger.',
+              '<strong>For Dad:</strong> power bank, warm layers (L&amp;D rooms run cold), spare underwear, snacks, and a calm playlist.',
+              '<strong>For Baby:</strong> just a going-home outfit (the hospital supplies diapers, wipes, and swaddles).'
             ]
           },
           {
-            title: '🏠 Home & Recovery Stations',
-            panelClass: 'panel-blush',
-            items: [
-              { id: 's0_bedroom', text: '<strong>Bedroom nursing &amp; recovery station:</strong> caddy with water bottle, snacks, burp cloths, charger, soft lighting, and a bare flat bassinet (fitted sheet only, room 68–72°F).' },
-              { id: 's0_bathroom', text: '<strong>Bathroom postpartum basket:</strong> disposable underwear, large pads, angled peri bottle, instant ice packs, witch hazel pads/foam, Dermoplast, and <strong>stool softener (Colace)</strong>.' },
-              { id: 's0_bottles', text: '<strong>Simple bottle station set up</strong> (a few clean bottles + drying spot) even if planning to exclusively breastfeed.' },
-              { id: 's0_meals', text: '<strong>Freezer meals &amp; easy snacks stocked</strong> (protein, healthy fats, oat bars, smoothies) so neither of you has to cook in week one.' },
-              { id: 's0_safety', text: '<strong>Home safety sweep:</strong> confirm no recalled Target Up &amp; Up baby wipes (June 2026 FDA recall), skip baby powder/strong perfume, and have a clear nasal aspirator that opens to clean.' }
+            icon: '🏠',
+            title: 'Set Up Two Recovery Stations at Home',
+            lead: 'Future-you will be so grateful these are ready before you leave:',
+            bullets: [
+              '<strong>Bedroom feeding corner:</strong> a caddy with water, one-handed snacks, burp cloths, charger, soft lamp, and a bare flat bassinet.',
+              '<strong>Bathroom postpartum basket:</strong> disposable underwear, large pads, an angled peri bottle, cooling ice packs, witch hazel pads, numbing spray (Dermoplast), and <strong>stool softener (Colace)</strong>.',
+              '<strong>Simple bottle station:</strong> wash a few bottles and clear a drying spot—even if planning to exclusively breastfeed, having a backup removes midnight stress.'
             ]
           },
           {
-            title: '🗣️ Decisions & Contacts to Line Up Together',
-            panelClass: 'panel-amber',
-            items: [
-              { id: 's0_plan', text: '<strong>Review birth preferences together</strong> so Dad knows her wishes by heart (pain relief, movement/positions, delayed cord clamping, Golden Hour skin-to-skin).' },
-              { id: 's0_firsthour', text: '<strong>Decide first-hour newborn choices now:</strong> Vitamin K shot, eye ointment, Hep B, RSV shot, and delaying the first bath.' },
-              { id: 's0_visitors', text: '<strong>Agree on visitor boundaries</strong> (no face kisses, wash hands, short scheduled visits) and who can help with meals/chores.' },
-              { id: 's0_nights', text: '<strong>Agree on the Night 1 shift split</strong> (Dad changes, burps &amp; logs + takes 6–8 AM so Mom gets uninterrupted sleep).' },
-              { id: 's0_contacts', text: '<strong>Save key contacts in both phones:</strong> OB / hospital L&amp;D, pediatrician (for the 3–5 day checkup), lactation consultant, and check insurance for a free breast pump.' },
-              { id: 's0_practice', text: '<strong>5-minute practice together:</strong> low-back counter-pressure, slow exhales (relaxed jaw = relaxed pelvic floor), and box breathing (4-4-4-4).' }
+            icon: '🚗',
+            title: 'Car Seat & Route Ready to Go',
+            bullets: [
+              'Install the <strong>rear-facing car seat</strong> now (many fire stations check installs for free; verify the expiration date).',
+              'Map a <strong>backup route to the hospital</strong> in case of traffic or bad weather, and save your OB / L&amp;D number in both phones.',
+              '<strong>Quick safety check:</strong> skip baby powder and heavy fragrances, grab a clear nasal aspirator that opens to clean, and check for any active baby-wipe recalls.'
             ]
           }
         ],
-        checklist: [],
-        cheatHtml: ''
+        dadJob: [
+          'Put the hospital bags in the car and install the car seat.',
+          'Draft <strong>one labor-day text</strong> for the family group chat so you can stay off your phone.',
+          'Stock the freezer with easy meals and one-handed snacks for week one.'
+        ],
+        momCare: [
+          'Talk through your birth &amp; first-hour wishes together so Dad knows them by heart.',
+          'Practice 5 minutes of slow exhales (relaxed jaw = relaxed pelvic floor) and low-back counter-pressure.',
+          'Rest when you can—nesting urges at midnight are normal, but sleep matters more.'
+        ],
+        checklist: [
+          { id: 'r_bags', text: 'Hospital bags packed light (with her own pillow, ID/insurance, long charger, baby outfit)' },
+          { id: 'r_carseat', text: 'Rear-facing car seat installed &amp; backup hospital route mapped' },
+          { id: 'r_stations', text: 'Bedroom feeding caddy + bathroom postpartum basket stocked (with stool softener)' },
+          { id: 'r_bottles', text: 'Simple backup bottle station &amp; freezer meals ready' },
+          { id: 'r_wishes', text: 'Reviewed birth preferences, first-hour choices &amp; visitor boundaries together' },
+          { id: 'r_numbers', text: 'Saved OB / L&amp;D, pediatrician &amp; lactation consultant numbers in both phones' }
+        ]
       },
       {
-        id: 'day-of',
-        navLabel: '1. Day Of',
-        kicker: 'Stage 1 · Go-Time & Labor',
-        title: 'Day Of: Go-Time & Getting Through Labor',
-        summary: 'You are due any day! Here is everything to have ready before you walk out the door, how to tell real labor from practice contractions, and how to be her calm, steady advocate in the labor room.',
-        checklist: [
-          { id: 'c_bag', text: '<strong>Hospital bags in the car</strong> — keep it light: her own pillow, ID &amp; insurance card, chapstick, long phone charger + power bank, dad\'s warm layers/snacks, and baby\'s going-home outfit.' },
-          { id: 'c_route', text: '<strong>Backup route to the hospital</strong> mapped out (in case of traffic or bad weather).' },
-          { id: 'c_text', text: '<strong>Pre-write one labor-day text</strong> to the family group chat so you can stay off your phone and skip hourly updates.' },
-          { id: 'c_plan', text: '<strong>Review her birth preferences together</strong> (pain relief, movement/positions, delayed cord clamping, skin-to-skin) so Dad knows her wishes by heart.' },
-          { id: 'c_snacks', text: '<strong>Pack light labor snacks</strong> (honey sticks, applesauce pouches, granola bars, coconut water) if her care team allows them.' }
+        id: 'labor',
+        shortNum: 'Step 1',
+        shortName: 'Labor Day',
+        readTime: '2 min read',
+        title: 'Go-Time & Getting Through Labor',
+        intro: 'When contractions start, you don’t need to memorize a textbook. Know how to tell real labor from practice contractions, keep the room calm, and advocate together.',
+        reassurance: 'Remember: a birth plan is a roadmap, not a contract. An unmedicated birth isn’t a trophy and an epidural isn’t giving up—the right choice is whatever keeps Mom calm and safe.',
+        libraryFilter: 'day-of',
+        essentials: [
+          {
+            icon: '⏱️',
+            title: 'Braxton Hicks vs. Real Labor',
+            tint: 'tint-sage',
+            table: {
+              headers: ['What you feel', 'Practice (Braxton Hicks)', 'Real Labor'],
+              rows: [
+                ['Timing', 'Irregular, under 30 sec', 'Regular (every 5–10 min), 30–60+ sec'],
+                ['Location', 'Front of belly, mild', 'Lower back &amp; lower belly, stronger'],
+                ['Water &amp; rest', 'Often eases or stops', 'Keeps coming &amp; gets closer']
+              ]
+            },
+            lead: 'If her water breaks, remember T.A.C.O.: Time, Amount, Color, Odor—then call your OB.'
+          },
+          {
+            icon: '🌬️',
+            title: 'What Actually Helps During Contractions',
+            bullets: [
+              '<strong>Every hour:</strong> sip water and take a bathroom trip—an empty bladder gives baby more room to move down.',
+              '<strong>Switch it up:</strong> firm low-back counter-pressure, squeezing a comb in her palm, slow dancing/hip sways, a warm heat pack, or leaning forward over the bed.',
+              '<strong>Breathing:</strong> slow deep breaths in, long low exhales out (a relaxed jaw helps relax the pelvic floor).',
+              '<strong>Pushing:</strong> even with an epidural, ask the nurse about side-lying, squatting with a bar, or using a mirror to see progress.'
+            ]
+          },
+          {
+            icon: '🗣️',
+            title: 'Advocating Calmly (Informed Consent)',
+            tint: 'tint-amber',
+            lead: 'If a non-emergency intervention is suggested, slow down and ask four simple questions:',
+            bullets: [
+              '<em>“Why right now?”</em>',
+              '<em>“What are the benefits and risks?”</em>',
+              '<em>“What happens if we wait and reassess?”</em>',
+              '<em>“Can we have a few minutes to talk it over?”</em>'
+            ]
+          }
         ],
-        cheatHtml: `
-          <div class="panel panel-sage">
-            <h3>⏱️ Braxton Hicks vs. Real Labor</h3>
-            <table class="mini-table">
-              <thead><tr><th>Sign</th><th>Braxton Hicks</th><th>Real Labor</th></tr></thead>
-              <tbody>
-                <tr><td><strong>Pattern</strong></td><td>Irregular, &lt; 30 sec</td><td>Regular, every 5–10 min, 30–60+ sec</td></tr>
-                <tr><td><strong>Feel</strong></td><td>Front of belly, mild</td><td>Low back &amp; lower belly, stronger</td></tr>
-                <tr><td><strong>Rest / Water</strong></td><td>Often eases or stops</td><td>Keeps coming &amp; gets closer</td></tr>
-              </tbody>
-            </table>
-            <p style="margin:10px 0 0;font-size:0.84rem;color:var(--ink-muted)"><strong>Water breaks?</strong> Note <strong>T.A.C.O.</strong> (Time, Amount, Color, Odor) and call OB.</p>
-          </div>
-          <div class="panel panel-blush">
-            <h3>🤝 Dad's Labor-Room Cheat Sheet</h3>
-            <ul class="cheat-list">
-              <li><strong>Be present:</strong> phone down, eyes on her. You don't need to fix it—just stay. "I can't do this" often means baby is almost here.</li>
-              <li><strong>Every hour:</strong> offer sips of water + a bathroom trip (an empty bladder gives baby room to move down).</li>
-              <li><strong>Comfort toolkit:</strong> firm low-back counter-pressure, comb squeezed in palm, slow dancing/hip sways, warm heat pack, box breathing (4-4-4-4), relaxed jaw = relaxed pelvic floor.</li>
-              <li><strong>Advocate calmly:</strong> ask <em>"Why now?"</em>, <em>"What are the benefits &amp; risks?"</em>, and <em>"What happens if we wait?"</em></li>
-            </ul>
-          </div>
-        `
+        dadJob: [
+          '<strong>Be present:</strong> phone down, eyes on her. Send the one family text, then stay off your phone.',
+          'Dim the lights, close the door, play her playlist, and breathe slow beside her.',
+          'Don’t panic at shaking, loud sounds, or <em>“I can’t do this”</em>—that often means baby is almost here.'
+        ],
+        momCare: [
+          'Light snacks (honey sticks, applesauce, coconut water) can help early on if your team allows them.',
+          'You can change your mind about pain relief or positions at any point.',
+          'The “ring of fire” while crowning is normal and brief; slow breathing helps.'
+        ],
+        checklist: [
+          { id: 'l_taco', text: 'If water breaks: note Time, Amount, Color, Odor (T.A.C.O.) and call OB' },
+          { id: 'l_text', text: 'Send the one family group-chat update, then put phones away' },
+          { id: 'l_pee', text: 'Remind her to sip water &amp; use the restroom about once an hour' },
+          { id: 'l_advocate', text: 'Speak up for position changes, calm lighting, and her birth preferences' }
+        ]
       },
       {
         id: 'hospital',
-        navLabel: '2. In the Hospital',
-        kicker: 'Stage 2 · Delivery, Golden Hour & Discharge',
+        shortNum: 'Step 2',
+        shortName: 'Hospital',
+        readTime: '2 min read',
         title: 'What to Expect in the Hospital',
-        summary: 'From the first magical hour of skin-to-skin through the surprisingly wild Night 2, plus every perk, form, and appointment to handle before you walk out the hospital doors.',
-        checklist: [
-          { id: 'h_firsthour', text: '<strong>Decide first-hour choices now:</strong> delayed cord clamping, uninterrupted Golden Hour skin-to-skin, Vitamin K shot, eye ointment, Hep B, RSV shot, and delaying the first bath.' },
-          { id: 'h_diapers', text: '<strong>Ask your hospital about free newborn diaper programs:</strong> some states and participating hospitals provide free starter diapers at discharge with no paperwork.' },
-          { id: 'h_paperwork', text: '<strong>Birth Certificate + SSN box:</strong> fill it out before leaving, double-check spelling of baby\'s name, and <strong>tick the Social Security box</strong> (needed for 2026 Child Tax Credit &amp; insurance).' },
-          { id: 'h_ped', text: '<strong>Book baby\'s first pediatrician visit</strong> before discharge (for 3–5 days after coming home to check weight, jaundice &amp; feeding).' },
-          { id: 'h_supplies', text: '<strong>Ask for hospital restocks to take home:</strong> mesh underwear, large pads, peri bottle, cooling spray, belly binder, bassinet diapers/wipes, swaddles, burp cloths.' },
-          { id: 'h_lc', text: '<strong>Use the nurses &amp; lactation consultant</strong> while you\'re there—ask every feeding, swaddling, and diapering question before leaving.' },
-          { id: 'h_video', text: '<strong>Quick memory clip:</strong> film a 5-second clip on the porch with the empty car seat leaving, and another coming home with baby buckled in.' }
+        intro: 'The first 24–48 hours are a blur of cuddles, nurse check-ins, and paperwork. Knowing what happens in the first hour—and on Night 2—takes away almost all the surprise.',
+        reassurance: 'Use the hospital while you’re there! Buzz the nurse, ask the lactation consultant every question, and take home the supplies they offer.',
+        libraryFilter: 'hospital',
+        essentials: [
+          {
+            icon: '✨',
+            title: 'The First Hour: Golden Hour & Newborn Choices',
+            tint: 'tint-blush',
+            bullets: [
+              '<strong>Golden Hour skin-to-skin:</strong> ask for baby straight onto Mom’s chest (or Dad’s if Mom is recovering). It regulates baby’s temperature, breathing, and blood sugar and sparks the first feed.',
+              '<strong>Standard choices asked right away:</strong> delayed cord clamping, Vitamin K shot, eye ointment, Hep B, RSV shot, and delaying the first bath.',
+              '<strong>Newborn screening:</strong> a quick heel prick checks for dozens of treatable conditions.'
+            ]
+          },
+          {
+            icon: '🌙',
+            title: 'Expect “Night Two Chaos” (It’s Totally Normal)',
+            tint: 'tint-amber',
+            bullets: [
+              '<strong>Day 1:</strong> Baby is usually very sleepy recovering from birth.',
+              '<strong>Night 2:</strong> Baby suddenly wakes up and wants to feed nonstop. <strong>This does NOT mean colostrum isn’t enough</strong>—baby’s stomach is tiny and cluster feeding tells Mom’s body to bring in milk.'
+            ]
+          },
+          {
+            icon: '📋',
+            title: 'Don’t Leave Without Handling These 4 Things',
+            bullets: [
+              '<strong>Birth Certificate + SSN box:</strong> double-check baby’s name spelling and <strong>tick the Social Security box</strong> on the form (saves huge hassle later and is needed for taxes &amp; insurance).',
+              '<strong>First pediatrician visit:</strong> book it before discharge for <strong>3–5 days</strong> after you get home (weight, jaundice &amp; feeding check).',
+              '<strong>Take the hospital supplies:</strong> ask for restocks of mesh underwear, large pads, peri bottle, cooling spray, belly binder, bassinet diapers/wipes, swaddles, and burp cloths.',
+              '<strong>Ask about free diaper programs:</strong> some states &amp; participating hospitals give free starter diapers at discharge with no paperwork.'
+            ]
+          }
         ],
-        cheatHtml: `
-          <div class="panel panel-amber">
-            <h3>🌙 Expect "Night Two Chaos"</h3>
-            <ul class="cheat-list">
-              <li><strong>Day 1:</strong> Baby will likely be very sleepy recovering from birth.</li>
-              <li><strong>Night 2:</strong> Babies suddenly wake up and want to nurse constantly. <strong>This is completely normal</strong>—not a sign colostrum isn't enough!</li>
-              <li>Her stomach is tiny on Day 1 and colostrum is made to match it. Keep doing skin-to-skin (Dad's chest works too!).</li>
-            </ul>
-          </div>
-          <div class="panel panel-sage">
-            <h3>🙋‍♂️ Dad's 4 Hospital &amp; Early Jobs</h3>
-            <ul class="cheat-list">
-              <li><strong>1. Skin-to-skin</strong> whenever Mom needs rest or recovery time.</li>
-              <li><strong>2. Guard her rest</strong> &amp; handle hospital staff questions / paperwork.</li>
-              <li><strong>3. Support feeding</strong> (water, snacks, pillows, burping, diaper changes).</li>
-              <li><strong>4. Take a night shift</strong> &amp; remember: tell her what an amazing job she just did.</li>
-            </ul>
-          </div>
-        `
-      },
-      {
-        id: 'coming-home',
-        navLabel: '3. Coming Home',
-        kicker: 'Stage 3 · The Ride Home & Landing Pad',
-        title: 'Coming Home: Car Seat, Setup & Boundaries',
-        summary: 'Setting up a calm landing pad before or right as you arrive—with safe car-seat buckling, stocked recovery stations for Mom, and gentle visitor boundaries so you can actually breathe.',
-        checklist: [
-          { id: 'ch_carseat', text: '<strong>Car seat check:</strong> rear-facing, chest clip at armpit level, flat &amp; snug straps, <strong>NO puffy coat under straps</strong> (put blanket over the buckled harness).' },
-          { id: 'ch_bedroom', text: '<strong>Bedroom recovery station:</strong> nursing/feeding cart stocked with water, snacks, burp cloths, charger, cozy lighting, and bare flat bassinet.' },
-          { id: 'ch_bathroom', text: '<strong>Bathroom postpartum basket:</strong> disposable underwear, large pads, angled peri bottle, cooling ice packs, witch hazel pads/foam, Dermoplast, and <strong>stool softener (Colace)</strong>.' },
-          { id: 'ch_bottles', text: '<strong>Simple bottle station ready</strong> (even if planning to exclusively breastfeed)—a few clean bottles + drying spot just in case.' },
-          { id: 'ch_wipes', text: '<strong>Safety check:</strong> confirm you don\'t have recalled Target Up &amp; Up wipes (June 2026 FDA recall) and skip baby powder / strong perfumes.' },
-          { id: 'ch_visitors', text: '<strong>Agree on visitor boundaries</strong> together before anyone drops by.' }
+        dadJob: [
+          'Do skin-to-skin whenever Mom rests or showers.',
+          'Handle the birth certificate form, pediatrician booking, and nurse restock requests.',
+          'Tell her what an amazing job she just did—and guard her rest from visitors.'
         ],
-        cheatHtml: `
-          <div class="panel panel-blush">
-            <h3>🛡️ Easy Visitor Rules Text (Copy &amp; Send)</h3>
-            <p class="panel-sub">Healthy boundaries protect your newborn's immune system and Mom's recovery—it's 100% okay to set them.</p>
-            <div class="copy-box" id="visitorScript">
-              "We're so excited for you to meet our little one! While baby is tiny, we're keeping visits short and scheduled. Please wash hands before holding her, no kisses on her face/hands, skip visiting if you have any sniffles/cold sores, and no smoke or strong perfume. Thank you for helping us keep her safe!"
-            </div>
-            <button class="btn copy-btn" onclick="copyVisitorScript()">📋 Copy message</button>
-          </div>
-          <div class="panel panel-sage">
-            <h3>🧺 Mom's "Postpartum Diaper" Recipe</h3>
-            <ul class="cheat-list">
-              <li>1. Rinse with lukewarm water from an <strong>angled peri bottle</strong> (pat dry, don't wipe).</li>
-              <li>2. Disposable underwear + large pad.</li>
-              <li>3. Instant cooling ice pack (remove after ~30 min).</li>
-              <li>4. 3–4 overlapping witch hazel liners + witch hazel foam + numbing spray (Dermoplast).</li>
-              <li>5. <strong>Don't skip the stool softener</strong>—the first postpartum poop is notoriously rough.</li>
-            </ul>
-          </div>
-        `
-      },
-      {
-        id: 'first-day',
-        navLabel: '4. First Day Home',
-        kicker: 'Stage 4 · Night 1 Survival & Core Essentials',
-        title: 'First Day Home: Safe Sleep, Feeding & Night 1',
-        summary: 'Your first 24 hours at home are all about the basics: safe sleep, frequent feeds, keeping the umbilical cord dry, splitting the night so Mom can sleep, and watching for warning signs.',
-        checklist: [
-          { id: 'fd_sleep', text: '<strong>Safe sleep check:</strong> Baby on their back, flat firm bare bassinet, wearable sleep sack (no blankets/pillows/bumpers), room 68–72°F.' },
-          { id: 'fd_feed', text: '<strong>Wake to feed every 2–3 hours</strong> (don\'t let her go past ~4 hrs asleep) until she\'s back to birth weight. Breast milk or formula only—no water under 6 months.' },
-          { id: 'fd_night', text: '<strong>Agree on the Night 1 split</strong> before bedtime so nobody is negotiating at 3 AM.' },
-          { id: 'fd_cord', text: '<strong>Umbilical cord care:</strong> fold the front of her diaper down below the stump, keep it clean &amp; dry (no alcohol), sponge baths only until it falls off.' },
-          { id: 'fd_mom', text: '<strong>Mom\'s Day 1 care:</strong> log-roll out of bed, splint belly to cough/laugh, stay hydrated, and track bleeding (soaking 2+ pads/hr = call).' }
+        momCare: [
+          'Start gentle recovery moves early (slow breathing, log-rolling out of bed, splinting your belly to cough/laugh).',
+          'Meet with the hospital lactation consultant before leaving, even if latching feels okay.',
+          'Ask your nurse for a stool softener early—don’t wait until you’re uncomfortable.'
         ],
-        cheatHtml: `
-          <div class="panel panel-sage">
-            <h3>🌙 Proven Breastfeeding Night-Shift Split</h3>
-            <ul class="cheat-list">
-              <li><strong>Step 1 (Dad):</strong> Gets up first, changes baby's diaper (one leg at a time, gentle lift), and brings her to Mom.</li>
-              <li><strong>Step 2 (Mom):</strong> Only job is to feed baby.</li>
-              <li><strong>Step 3 (Dad):</strong> Burps, settles baby back into the flat bare bassinet, and logs the time.</li>
-              <li><strong>Morning Bonus:</strong> Dad takes <strong>6–8 AM</strong> with baby so Mom gets an uninterrupted stretch with the door closed.</li>
-            </ul>
-          </div>
-          <div class="panel panel-amber">
-            <h3>👶 First-Day Handling Quick Rules</h3>
-            <ul class="cheat-list">
-              <li><strong>Lifting:</strong> Never pull by arms/armpits—scoop supporting head, neck, and bottom.</li>
-              <li><strong>Diapers:</strong> Don't lift both legs high by the ankles; support one leg at a time and gently lift her bottom.</li>
-              <li><strong>Temperature:</strong> Cool hands/feet are normal! Check her <strong>chest or back of neck</strong>. One extra layer vs. what you're wearing.</li>
-            </ul>
-          </div>
-        `
-      },
-      {
-        id: 'first-week',
-        navLabel: '5. First Week Home',
-        kicker: 'Stage 5 · Days 2–7: Milk, Soothing & Mom Check-In',
-        title: 'First Week Home: Feeding, Soothing & Reality Check',
-        summary: 'Days 3–5 bring the first pediatrician visit, Mom\'s milk coming in, and a huge hormone drop. Here is how to troubleshoot feeding and gas, calm fussy nights, and take deep care of Mom.',
         checklist: [
-          { id: 'fw_ped', text: '<strong>First pediatrician appointment (Days 3–5):</strong> weight check, jaundice check, feeding check, and bring any questions from the Med Check tab.' },
-          { id: 'fw_ins', text: '<strong>Add baby to health insurance</strong> (must be done within 30 days of birth—do it early while it\'s top of mind).' },
-          { id: 'fw_6wk', text: '<strong>Book Mom\'s 6-week postpartum checkup</strong> now—slots fill up fast.' },
-          { id: 'fw_lc', text: '<strong>Have a lactation consultant\'s number saved:</strong> "low supply" or pain is often a latch or flange issue that\'s very fixable early.' },
-          { id: 'fw_food', text: '<strong>Keep Mom fed &amp; hydrated:</strong> protein + healthy fats + easy one-handed snacks + full water bottle at every feed/pump.' },
-          { id: 'fw_blues', text: '<strong>Check in on Mom daily:</strong> ask how <em>she</em> is doing before asking about baby, say "I see you" (not "me too"), and watch for baby blues lasting past 2 weeks or preeclampsia signs.' }
-        ],
-        cheatHtml: `
-          <div class="panel panel-blush">
-            <h3>🫧 Calming an Inconsolable Baby (S.T.O.P.)</h3>
-            <ul class="cheat-list">
-              <li><strong>S — Skin-to-skin</strong> on Mom or Dad's bare chest + steady rhythmic sound.</li>
-              <li><strong>T — Tepid warm water</strong> (a quick warm-water splash on her feet in the sink works wonders—test temp first!).</li>
-              <li><strong>O — Outside / fresh air</strong> for a quick sensory reset.</li>
-              <li><strong>P — Pause &amp; breathe</strong> (tag-team or set her safely on her back in the crib for 2 min if overwhelmed—never shake a baby).</li>
-              <li><strong>Gas moves:</strong> forearm tummy-circle hold, gentle bicycle legs when calm, or the slow upright <strong>hip-swirl burp</strong>.</li>
-            </ul>
-          </div>
-          <div class="panel panel-sage">
-            <h3>🍼 Pumped Milk Storage (CDC Rule)</h3>
-            <ul class="cheat-list">
-              <li><strong>Fridge:</strong> up to <strong>4 days</strong>.</li>
-              <li><strong>Freezer:</strong> about <strong>6 months</strong> (freeze flat in 2–4 oz bags).</li>
-              <li><strong>Unfinished bottle:</strong> use within <strong>2 hours</strong>, then discard (or save for a skin/milk bath).</li>
-              <li><strong>Tip:</strong> Put a silicone milk collector on the opposite breast during letdown to build a stash effortlessly!</li>
-              <li><strong>Meds/Drinks:</strong> Ibuprofen is generally compatible; caffeine ~300 mg/day; wait ~2 hrs per alcoholic drink; check cold meds with pharmacist.</li>
-            </ul>
-          </div>
-        `
+          { id: 'h_golden', text: 'Golden Hour skin-to-skin &amp; first-hour choices confirmed with the team' },
+          { id: 'h_lc', text: 'Asked the nurse / lactation consultant every feeding &amp; swaddling question' },
+          { id: 'h_cert', text: 'Birth certificate completed (spelling double-checked) + SSN box ticked' },
+          { id: 'h_ped', text: 'First pediatrician visit booked (3–5 days after coming home)' },
+          { id: 'h_restock', text: 'Asked for hospital supply restocks &amp; any free discharge diaper programs' }
+        ]
       },
       {
-        id: 'first-month',
-        navLabel: '6. First Month',
-        kicker: 'Stage 6 · Weeks 2–4: Rhythms, Growth & Mom\'s 40 Days',
-        title: 'First Month Home: Rhythms, Development & Recovery',
-        summary: 'Weeks 2–4 are still pure fourth trimester: cluster feeding, contact naps, and noisy sleep are all normal. Build tiny, low-pressure habits for sleep, head shape, tummy time, and Mom\'s gradual healing.',
+        id: 'home-day1',
+        shortNum: 'Step 3',
+        shortName: 'Home & Day 1',
+        readTime: '2 min read',
+        title: 'Coming Home & Surviving Night 1',
+        intro: 'Walking through your front door with a newborn feels surreal. Keep Day 1 tiny: safe car ride, safe sleep, frequent feeds, and a clear night-shift plan so nobody burns out.',
+        reassurance: 'You only need to do four things today: feed baby, keep baby safe while sleeping, change diapers, and protect Mom’s rest. Everything else can wait.',
+        libraryFilter: 'first-day',
+        essentials: [
+          {
+            icon: '🌙',
+            title: 'Safe Sleep ABCs (From Day One)',
+            tint: 'tint-sage',
+            bullets: [
+              '<strong>A</strong>lone in their own flat, firm crib or bassinet (room-sharing, not bed-sharing).',
+              'On their <strong>B</strong>ack, every single nap and night.',
+              'In a bare <strong>C</strong>rib—fitted sheet only. No loose blankets, pillows, bumpers, stuffed toys, or inclined sleepers. Use a wearable sleep sack for warmth.',
+              '<strong>Room temperature:</strong> 68–72°F. Cool hands and feet are normal—check baby’s <strong>chest or neck</strong>. Dress in at most one extra layer vs. what you’re wearing.'
+            ]
+          },
+          {
+            icon: '🌙',
+            title: 'The Proven Night-1 Shift Split',
+            tint: 'tint-amber',
+            lead: 'Agree on this before bedtime so you aren’t negotiating at 3 AM:',
+            bullets: [
+              '<strong>1. Dad gets up first:</strong> changes baby’s diaper and brings baby to Mom.',
+              '<strong>2. Mom’s only job:</strong> feed baby (every 2–3 hours, gently waking past ~4 hrs until back to birth weight).',
+              '<strong>3. Dad finishes:</strong> burps, settles baby back into the bare bassinet, and logs the time.',
+              '<strong>4. Morning handoff:</strong> Dad takes <strong>6–8 AM</strong> so Mom gets a protected stretch of sleep with the door closed.'
+            ]
+          },
+          {
+            icon: '🚗',
+            title: 'Car Seat, Cord & Gentle Handling Basics',
+            bullets: [
+              '<strong>Car seat:</strong> rear-facing, chest clip at armpit level, snug flat straps, <strong>no puffy coat under the straps</strong> (lay a blanket over the buckled harness).',
+              '<strong>Umbilical cord:</strong> fold the front of the diaper below the stump, keep it clean &amp; dry (no alcohol), sponge baths only until it falls off.',
+              '<strong>Handling:</strong> always scoop supporting head, neck, and bottom (never lift by arms/armpits). On diaper changes, lift one leg gently instead of hoisting both ankles high.',
+              '<strong>No water:</strong> breast milk or formula is all baby needs for the first 6 months.'
+            ]
+          },
+          {
+            icon: '✨',
+            title: 'Simple Visitor Rules (Copy & Send)',
+            tint: 'tint-blush',
+            lead: 'Cold-sore virus (HSV-1) and germs are serious for newborns. It is 100% okay to protect your bubble:',
+            script: '“We’re so excited for you to meet our little one! While baby is tiny, we’re keeping visits short and scheduled. Please wash hands before holding baby, no kisses on face or hands, skip visiting if you have any sniffles or cold sores, and no smoke or strong perfume. Thank you for helping keep baby safe!”'
+          }
+        ],
+        dadJob: [
+          'Run the diaper-burp-settle loop overnight and guard Mom’s 6–8 AM sleep window.',
+          'Be the “bouncer” for visitors—enforce handwashing and short visits so Mom doesn’t have to.',
+          'Keep Mom’s water bottle full and hand her snacks without being asked.'
+        ],
+        momCare: [
+          '<strong>Postpartum diaper stack:</strong> warm peri bottle rinse → disposable underwear + pad → 30-min ice pack → witch hazel liners/foam → Dermoplast. Take your stool softener!',
+          'Watch bleeding: it lasts weeks and rises with activity, but <strong>soaking 2+ pads/hour for 1–2 hours or big clots = call your doctor immediately</strong> (vitals can lag behind blood loss).',
+          'Try side-lying nursing + gentle tummy counter-pressure burping at night, then place baby back in their bare bassinet.'
+        ],
         checklist: [
-          { id: 'fm_rhythm', text: '<strong>Loose eat–wake–sleep rhythm:</strong> watch for tired cues after <strong>30–70 min</strong> awake (no strict clock needed).' },
-          { id: 'fm_tummy', text: '<strong>Daily supervised tummy time:</strong> 1–2 minutes per wake window (roll to back for breaks; always sleep on back).' },
-          { id: 'fm_head', text: '<strong>Prevent flat spots:</strong> alternate which end of the crib her head faces, keep container time (car seat/bouncer) under ~1 hr/day, watch for tight-neck red flags before 4 mo.' },
-          { id: 'fm_light', text: '<strong>Short morning walks outside</strong> (in shade, dressed for weather) to help set baby\'s day/night body clock and lift Mom\'s mood.' },
-          { id: 'fm_40days', text: '<strong>Protect Mom\'s first ~40 days:</strong> warm meals, help with chores, gentle core/pelvic-floor rehab (360 breathing, heel slides, short walks), and line up pelvic floor PT if needed.' }
+          { id: 'd1_car', text: 'Car seat check: chest clip at armpit, snug straps, no puffy coat underneath' },
+          { id: 'd1_sleep', text: 'Bassinet is flat, firm &amp; completely bare (fitted sheet + wearable sleep sack)' },
+          { id: 'd1_night', text: 'Agreed on the Night 1 shift split before bedtime' },
+          { id: 'd1_cord', text: 'Diaper folded below umbilical cord stump; feeding every 2–3 hrs' },
+          { id: 'd1_visitors', text: 'Sent visitor boundaries text to family/friends' }
+        ]
+      },
+      {
+        id: 'week1',
+        shortNum: 'Step 4',
+        shortName: 'First Week',
+        readTime: '2 min read',
+        title: 'First Week Home: Milk, Soothing & Mom Check-In',
+        intro: 'Days 3–7 are when milk comes in, the big hormone drop hits, and you have your first pediatrician checkup. Everything feels intense—and almost all of it is normal.',
+        reassurance: 'Nights where nothing seems to calm baby happen to every single parent. It does not mean you’re failing.',
+        libraryFilter: 'first-week',
+        essentials: [
+          {
+            icon: '💧',
+            title: 'When Baby Won’t Stop Crying: S.T.O.P.',
+            tint: 'tint-blush',
+            bullets: [
+              '<strong>S — Skin-to-skin</strong> on Mom or Dad’s bare chest with a steady rhythmic shush/sound.',
+              '<strong>T — Tepid warm water:</strong> a quick warm-water splash on baby’s feet in the sink often resets fussiness (test temp first!).',
+              '<strong>O — Outside / fresh air</strong> for a quick sensory reset.',
+              '<strong>P — Pause &amp; breathe:</strong> tag-team, or set baby safely on their back in the bare crib for 2 minutes if overwhelmed. Never shake a baby.',
+              '<strong>Gas helpers:</strong> lay baby face-down along your forearm with gentle tummy circles, try gentle bicycle legs when calm, or use the slow upright <strong>hip-swirl burp</strong>.'
+            ]
+          },
+          {
+            icon: '🍼',
+            title: 'Feeding, Pumping & The 4–6–2 Milk Rule',
+            tint: 'tint-sage',
+            bullets: [
+              '<strong>Breastfeeding:</strong> feed on demand with a wide, off-center latch. If it hurts or supply feels low, call a lactation consultant early—it’s often a quick latch or flange fix. A silicone collector on the opposite side catches free letdown milk!',
+              '<strong>Pumped milk (CDC):</strong> <strong>4 days</strong> in the fridge · <strong>6 months</strong> in the freezer (freeze flat in 2–4 oz bags) · <strong>2 hours</strong> for an unfinished bottle.',
+              '<strong>Spit-up &amp; cues:</strong> spit-up is very common—smaller, slower feeds and staying upright after help. Not every cry is hunger; try burping, a diaper, or a cuddle too.',
+              '<strong>Baths:</strong> only <strong>2–3 times a week</strong> (daily baths dry newborn skin); wipe face, neck folds &amp; diaper area daily.'
+            ]
+          },
+          {
+            icon: '💛',
+            title: 'Mom’s Week 1 Reality (Read This Together)',
+            tint: 'tint-amber',
+            bullets: [
+              '<strong>The hormone drop is huge:</strong> tearfulness and mood swings (“baby blues”) are very common in the first 2 weeks. If they last past 2 weeks or she feels hopeless, call her provider.',
+              '<strong>Real surprises:</strong> engorgement/sore nipples when milk comes in, brain fog, constipation, hemorrhoids, and feeling lonely even when never alone.',
+              '<strong>Postpartum preeclampsia watch:</strong> can start up to <strong>6 weeks after birth</strong> even with normal pregnancy BP. Severe headache, vision changes, upper belly pain, or shortness of breath = get checked right away.'
+            ]
+          }
         ],
-        cheatHtml: `
-          <div class="panel panel-sage">
-            <h3>🛏️ Easier Crib Transfer Trick</h3>
-            <ul class="cheat-list">
-              <li>Wait for <strong>deep sleep</strong> signs (slow breathing, limp noodle arms).</li>
-              <li>Lower <strong>bum first → back → head last</strong>.</li>
-              <li>Keep a gentle, warm hand resting on her chest for 30–60 seconds before slipping away.</li>
-              <li>Offering a <strong>pacifier at sleep time</strong> is linked to lower SIDS risk.</li>
-            </ul>
-          </div>
-          <div class="panel panel-amber">
-            <h3>✨ Completely Normal in Weeks 0–6</h3>
-            <ul class="cheat-list">
-              <li><strong>Evening "witching hour"</strong> fussiness (dim lights early, babywear, tag-team).</li>
-              <li><strong>Cluster feeding</strong>, contact naps, grunting/noisy sleep, newborn acne, mild spit-up.</li>
-              <li><strong>Cradle cap:</strong> never pick scales! Apply baby oil 30 min before bath, wash with fragrance-free shampoo, brush gently.</li>
-              <li><strong>Remember:</strong> You cannot spoil a newborn.</li>
-            </ul>
-          </div>
-        `
+        dadJob: [
+          'Ask <strong>how she is doing</strong> before asking about the baby—and give her a real 20-second hug.',
+          'When she says she’s exhausted, say <strong>“I see you—I’ve got baby, go rest”</strong> instead of “me too.”',
+          'Handle the admin: add baby to health insurance (within 30 days!) and book Mom’s 6-week checkup now.'
+        ],
+        momCare: [
+          'Eat calorie-dense meals with protein &amp; healthy fats and drink water to thirst—nursing burns huge energy.',
+          'Meds check: ibuprofen is generally breastfeeding-compatible; keep caffeine ~300 mg/day; wait ~2 hrs per alcoholic drink; check cold meds with a pharmacist.',
+          'Watch for clogged ducts/mastitis (tender red lump, fever/chills) and reach out early if anything feels off.'
+        ],
+        checklist: [
+          { id: 'w1_ped', text: 'Attend first pediatrician visit (Days 3–5: weight, jaundice &amp; feeding)' },
+          { id: 'w1_ins', text: 'Add baby to health insurance (must be done within 30 days of birth)' },
+          { id: 'w1_6wk', text: 'Book Mom’s 6-week postpartum checkup early (slots fill up fast)' },
+          { id: 'w1_food', text: 'Keep Mom’s water &amp; high-protein snacks stocked at every feeding spot' },
+          { id: 'w1_check', text: 'Daily 2-minute check-in on Mom’s mood, bleeding &amp; energy' }
+        ]
       },
       {
-        id: 'top10',
-        navLabel: '⭐ Top 10',
-        tabClass: 'tab-top10',
-        kicker: 'Read Together First · 3-Minute Essentials',
-        title: '⭐ The Top 10 Must-Knows',
-        summary: 'If you only have five minutes together on the couch tonight, read these 10 highest-impact tips from this newborn guide.',
-        checklist: [],
-        cheatHtml: ''
-      },
-      {
-        id: 'ped-check',
-        navLabel: '🩺 Med Check',
-        tabClass: 'tab-ped',
-        kicker: 'Social Media vs. AAP / ACOG / CDC',
-        title: '🩺 Worth Checking With Your Pediatrician or OB',
-        summary: 'Social media reels share lots of strong (and conflicting) claims. Here are all 22 flagged topics from this guide paired with what major medical groups say, so you can bring any questions to your doctor with zero stress.',
-        checklist: [],
-        cheatHtml: ''
-      },
-      {
-        id: 'later',
-        navLabel: '🌱 Later (2–12m+)',
-        kicker: 'Looking Ahead · Months 2 Through Toddlerhood',
-        title: '🌱 Looking Ahead: Solids, Language & Childproofing',
-        summary: 'Nothing to stress about today! All 21 future tips from this guide—starting solids around 6 months, saved baby recipes, language tips, croup/first aid, and childproofing—saved neatly here for when you need them.',
-        checklist: [],
-        cheatHtml: ''
+        id: 'month1',
+        shortNum: 'Step 5',
+        shortName: 'First Month',
+        readTime: '2 min read',
+        title: 'First Month Home: Gentle Rhythms & Recovery',
+        intro: 'Weeks 2–4 are still the “fourth trimester.” You don’t need a strict schedule—just tiny, low-pressure habits that help baby’s body clock, head shape, and Mom’s long-term healing.',
+        reassurance: 'Cluster feeding, contact naps, grunting/noisy sleep, evening “witching hour” fussiness, and newborn acne are all completely normal in weeks 0–6. You cannot spoil a newborn.',
+        libraryFilter: 'first-month',
+        essentials: [
+          {
+            icon: '🌤️',
+            title: 'Loose Rhythm & Easier Crib Transfers',
+            tint: 'tint-sage',
+            bullets: [
+              '<strong>Follow cues, not a clock:</strong> most newborns manage only <strong>30–70 minutes awake</strong> before needing a nap (watch for staring or fussing). 2–4 night feeds are normal—keep them dark and quiet.',
+              '<strong>Crib transfer trick:</strong> wait for deep sleep (slow breathing, limp noodle arms), lower <strong>bum first → back → head last</strong>, and rest a warm hand on baby’s chest for 30–60 seconds.',
+              '<strong>Pacifier at sleep time</strong> is linked to lower SIDS risk. Morning walks outside (in shade) help set baby’s day/night body clock.'
+            ]
+          },
+          {
+            icon: '🐢',
+            title: 'Tummy Time, Head Shape & Skin Basics',
+            bullets: [
+              '<strong>Daily tummy time:</strong> start with 1–2 minutes per wake window while awake and supervised (roll to back for breaks; always sleep on back).',
+              '<strong>Prevent flat spots:</strong> alternate which end of the crib baby’s head faces, keep container time (car seat/bouncer) under ~1 hr/day, and mention tight-neck signs (always tilting/turning one way) to your pediatrician before 4 months.',
+              '<strong>Cradle cap:</strong> never pick the scales! Soften with baby oil 30 min before a bath, wash with fragrance-free shampoo, and brush gently.',
+              '<strong>Eczema / dry cheeks:</strong> moisturize often with fragrance-free cream or ointment; wipe drool with lukewarm water.'
+            ]
+          },
+          {
+            icon: '🌿',
+            title: 'Protect Mom’s First ~40 Days',
+            tint: 'tint-blush',
+            bullets: [
+              '<strong>No rushing back to “normal life”:</strong> warm nourishing meals, help with laundry/chores, and real rest are the foundation of recovery.',
+              '<strong>Gentle movement:</strong> 360 breathing, heel slides, short walks, and gradual core/pelvic-floor rehab help healing—wait for OB clearance before harder workouts.',
+              '<strong>Build your support bench:</strong> keep contacts handy for a lactation consultant, pelvic floor physical therapist, and postpartum therapist if ever needed.'
+            ]
+          }
+        ],
+        dadJob: [
+          'Tag-team the evening “witching hour” (dim lights early, try babywearing, take a walk).',
+          'Take a morning stroll with baby in shade so Mom gets quiet time.',
+          'Keep guarding Mom’s rest and chores—weeks 3–4 are often when outside help fades, right when you still need it.'
+        ],
+        momCare: [
+          'Listen to your body—recovery takes months, not 6 weeks. Stop any movement that hurts or increases bleeding.',
+          'At your 6-week checkup, ask about pelvic floor rehab and any healing concerns (breastfeeding lowers estrogen, which can affect tissue comfort).',
+          'Celebrate how far you’ve come—you kept a brand-new human fed, safe, and loved through month one!'
+        ],
+        checklist: [
+          { id: 'm1_wake', text: 'Watch for 30–70 min wake windows &amp; start a short, calm bedtime wind-down' },
+          { id: 'm1_tummy', text: 'Build in 1–2 min of supervised tummy time &amp; alternate crib head direction' },
+          { id: 'm1_walks', text: 'Take short morning walks outside (in shade) for baby’s body clock &amp; mood' },
+          { id: 'm1_mom40', text: 'Protect Mom’s rest, warm meals &amp; upcoming 6-week postpartum checkup' }
+        ]
       }
     ];
 
-    const STAGE_LABELS = {
-      'day-of': 'Day Of',
+    const HELP_CONTENT = {
+      call: `
+        <div class="help-card card-red">
+          <h3 style="color:var(--red)">💛 Call Right Away for Mom</h3>
+          <ul class="clean-list">
+            <li><strong>Heavy bleeding:</strong> soaking 2+ pads an hour for 1–2 hours, or large clots. <em>(Blood pressure/vitals can look normal at first—don’t wait!)</em></li>
+            <li><strong>Postpartum preeclampsia</strong> (can start up to 6 weeks after birth, even if pregnancy BP was normal): severe headache, blurred/changed vision, upper belly pain, shortness of breath, high BP, or sudden face/hand swelling.</li>
+            <li><strong>Before birth:</strong> reduced baby movements — call immediately.</li>
+          </ul>
+        </div>
+        <div class="help-card card-red" style="margin-top:12px">
+          <h3 style="color:var(--red)">👶 Call Right Away for Baby</h3>
+          <ul class="clean-list">
+            <li><strong>Fever ≥ 100.4°F (38°C)</strong> or temp <strong>below 96.8°F (36°C)</strong> in a baby under 3 months — call the doctor immediately (don’t treat at home first).</li>
+            <li><strong>Trouble breathing</strong> or bluish, grey, or purple lips.</li>
+            <li><strong>Unusually hard to wake</strong>, poor feeding, seizures, or fewer wet diapers.</li>
+            <li><strong>Umbilical cord</strong> red, swollen, smelly, or oozing.</li>
+          </ul>
+        </div>
+      `,
+      crying: `
+        <div class="help-card">
+          <h3>💧 Try S.T.O.P. (One Step at a Time)</h3>
+          <ul class="clean-list">
+            <li><strong>S — Skin-to-skin:</strong> baby on Mom or Dad’s bare chest + steady rhythmic shushing or white noise.</li>
+            <li><strong>T — Tepid warm water:</strong> a gentle warm-water splash on baby’s feet in the sink (always test temp first, keep face clear).</li>
+            <li><strong>O — Outside / fresh air:</strong> step onto the porch for 2 minutes for an instant sensory reset.</li>
+            <li><strong>P — Pause &amp; breathe:</strong> hand baby to your partner, or place baby safely on their back in a bare crib for 2 minutes while you breathe. <strong>Never shake a baby.</strong></li>
+          </ul>
+          <p style="margin:12px 0 0;font-size:0.9rem;color:var(--ink-muted)"><strong>Gas tricks:</strong> lay baby face-down along your forearm with gentle tummy circles, do slow bicycle legs when calm, or try an upright slow hip-swirl burp.</p>
+        </div>
+      `,
+      sleep: `
+        <div class="help-card">
+          <h3>🌙 Safe Sleep ABCs (Every Nap &amp; Night)</h3>
+          <ul class="clean-list">
+            <li><strong>A</strong>lone in their own flat, firm crib or bassinet (room-sharing, not bed-sharing).</li>
+            <li>On their <strong>B</strong>ack, flat and firm—no inclined sleepers or car-seat sleeping indoors.</li>
+            <li>In a bare <strong>C</strong>rib—just a fitted sheet. No loose blankets, pillows, bumpers, clothing, or stuffed toys.</li>
+            <li><strong>Warmth:</strong> room at 68–72°F; use a wearable sleep sack. Cool hands/feet are normal—check baby’s chest or neck for sweat/heat.</li>
+            <li><strong>Pacifier</strong> at sleep time is linked to lower SIDS risk. Stop swaddling at the first sign of rolling.</li>
+          </ul>
+        </div>
+      `,
+      water: `
+        <div class="help-card">
+          <h3>💧 If Her Water Breaks: Remember T.A.C.O.</h3>
+          <ul class="clean-list">
+            <li><strong>T — Time</strong> it broke</li>
+            <li><strong>A — Amount</strong> (big gush or slow trickle)</li>
+            <li><strong>C — Color</strong> (clear, cloudy, or greenish/brownish)</li>
+            <li><strong>O — Odor</strong></li>
+          </ul>
+          <p style="margin:12px 0 0;font-size:0.93rem;color:var(--ink-muted)">Jot all four down and call her OB or hospital L&amp;D right away.</p>
+        </div>
+      `
+    };
+
+    const STAGE_NAMES = {
+      'day-of': 'Prep & Labor',
       'hospital': 'Hospital',
       'coming-home': 'Coming Home',
       'first-day': 'First Day',
       'first-week': 'First Week',
       'first-month': 'First Month',
-      'ped-check': 'Med Check',
-      'later': 'Later'
+      'ped-check': 'Ped / OB Check',
+      'later': 'Months 2–12+'
     };
 
-    const ROLE_BADGES = {
-      dad: { label: "Dad's Job", cls: 'badge-dad' },
-      mom: { label: 'For Mom', cls: 'badge-mom' },
-      baby: { label: 'For Baby', cls: 'badge-baby' },
-      safety: { label: 'Safety', cls: 'badge-safety' }
-    };
+    const STORAGE_KEY = 'newborn_playbook_checklist_v2';
+    let checked = {};
+    try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { checked = {}; }
 
-    const STORAGE_KEY = 'newborn_playbook_checklist_v1';
-    let checkedState = {};
-    try {
-      checkedState = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    } catch (e) { checkedState = {}; }
+    let currentMode = 'guide'; // 'guide' | 'library'
+    let activeChapter = 'ready';
+    let libFilter = 'all';
+    let libQuery = '';
 
-    let activeStage = 'ready-now';
-    let activeRole = 'all';
-    let searchQuery = '';
+    const allTips = window.NEWBORN_TIPS || [];
 
-    const tips = window.NEWBORN_TIPS || [];
-
-    function saveChecklist() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState)); } catch (e) {}
-      updateProgress();
+    function saveChecked() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch (e) {}
     }
 
-    function getStageChecklistItems(stage) {
-      if (stage.checklistGroups && stage.checklistGroups.length) {
-        return stage.checklistGroups.flatMap(g => g.items || []);
-      }
-      return stage.checklist || [];
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function updateProgress() {
-      const allChecks = STAGES.flatMap(s => getStageChecklistItems(s));
-      const done = allChecks.filter(c => checkedState[c.id]).length;
-      const pct = allChecks.length ? Math.round((done / allChecks.length) * 100) : 0;
-      document.getElementById('progressLabel').textContent = `${done} / ${allChecks.length} ready`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
+    function setMode(mode, filterBucket) {
+      currentMode = mode;
+      if (filterBucket) libFilter = filterBucket;
+      document.getElementById('modeGuide').classList.toggle('active', mode === 'guide');
+      document.getElementById('modeLibrary').classList.toggle('active', mode === 'library');
+      document.getElementById('modeGuide').setAttribute('aria-selected', mode === 'guide');
+      document.getElementById('modeLibrary').setAttribute('aria-selected', mode === 'library');
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function getStageTips(stageId) {
-      if (stageId === 'ready-now') {
-        return tips.filter(t => STEP0_TIP_TITLES.has(t.title));
-      }
-      if (stageId === 'top10') {
-        return tips.filter(t => t.top10).sort((a, b) => (a.top10Num || 99) - (b.top10Num || 99));
-      }
-      return tips.filter(t => t.bucket === stageId);
-    }
+    function renderGuide() {
+      const chIdx = CHAPTERS.findIndex(c => c.id === activeChapter);
+      const ch = CHAPTERS[chIdx] || CHAPTERS[0];
+      const prev = chIdx > 0 ? CHAPTERS[chIdx - 1] : null;
+      const next = chIdx < CHAPTERS.length - 1 ? CHAPTERS[chIdx + 1] : null;
+      const doneCount = ch.checklist.filter(i => checked[i.id]).length;
+      const relatedCount = allTips.filter(t => t.bucket === ch.libraryFilter).length;
 
-    function renderTabs() {
-      const wrap = document.getElementById('stageTabs');
-      wrap.innerHTML = STAGES.map(s => {
-        const count = getStageTips(s.id).length;
-        const isActive = s.id === activeStage && !searchQuery;
-        return `
-          <button class="stage-tab ${s.tabClass || ''} ${isActive ? 'active' : ''}" data-stage="${s.id}">
-            <span>${s.navLabel}</span>
-            <span class="tab-count">${count}</span>
-          </button>
-        `;
-      }).join('');
-
-      wrap.querySelectorAll('.stage-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-          activeStage = btn.dataset.stage;
-          if (searchQuery) {
-            searchQuery = '';
-            document.getElementById('searchInput').value = '';
-            document.getElementById('searchClear').style.display = 'none';
-          }
-          renderTabs();
-          renderContent();
-          window.scrollTo({ top: document.querySelector('.sticky-nav').offsetTop - 10, behavior: 'smooth' });
-        });
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderTipCard(t, showStageBadge = false) {
-      const isLong = t.details.length > 260;
-      const cardCls = t.top10 ? 'is-top10' : (t.pedCheck ? 'is-ped' : '');
-      const badges = [];
-      if (t.top10) badges.push(`<span class="badge badge-top10">⭐ Top 10 #${t.top10Num}</span>`);
-      if (t.pedCheck) badges.push(`<span class="badge badge-ped">🩺 Ask Ped / OB</span>`);
-      if (showStageBadge && STAGE_LABELS[t.bucket]) {
-        badges.push(`<span class="badge badge-stage">${STAGE_LABELS[t.bucket]}</span>`);
-      }
-      (t.roles || []).forEach(r => {
-        if (ROLE_BADGES[r]) badges.push(`<span class="badge ${ROLE_BADGES[r].cls}">${ROLE_BADGES[r].label}</span>`);
-      });
-
-      const sourcesText = t.sourceCount === 1 ? '1 reel' : `${t.sourceCount} reels`;
-
-      return `
-        <article class="tip-card ${cardCls}">
-          <div>
-            <div class="tip-badges">${badges.join('')}</div>
-            <h4 class="tip-title">${escapeHtml(t.title)}</h4>
-            <p class="tip-body ${isLong ? 'clamped' : ''}" id="tip-body-${t.id}">${escapeHtml(t.details)}</p>
-            ${isLong ? `<button class="expand-btn" data-expand="${t.id}">Read full tip</button>` : ''}
-          </div>
-          <div class="tip-footer">
-            <span>${escapeHtml(t.category)}</span>
-            ${t.firstSource ? `<a href="${escapeHtml(t.firstSource)}" target="_blank" rel="noopener">Source ↗</a>` : ''}
-          </div>
-        </article>
+      const stepperHtml = `
+        <nav class="stepper" aria-label="Chapters">
+          ${CHAPTERS.map(c => `
+            <button class="step-btn ${c.id === ch.id ? 'active' : ''}" data-chapter="${c.id}">
+              <span class="step-num">${c.shortNum}</span>
+              <span class="step-name">${c.shortName}</span>
+            </button>
+          `).join('')}
+        </nav>
       `;
-    }
 
-    function bindExpandButtons(container) {
-      container.querySelectorAll('.expand-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const body = document.getElementById(`tip-body-${btn.dataset.expand}`);
-          const expanded = !body.classList.toggle('clamped');
-          btn.textContent = expanded ? 'Show less' : 'Read full tip';
-        });
-      });
-    }
-
-    function filterByRole(list) {
-      if (activeRole === 'all') return list;
-      return list.filter(t => (t.roles || []).includes(activeRole));
-    }
-
-    function renderContent() {
-      const root = document.getElementById('contentRoot');
-
-      // Search mode across ALL 143 tips
-      if (searchQuery.trim()) {
-        const q = searchQuery.trim().toLowerCase();
-        const matches = filterByRole(tips.filter(t =>
-          t.title.toLowerCase().includes(q) ||
-          t.details.toLowerCase().includes(q) ||
-          t.category.toLowerCase().includes(q)
-        ));
-
-        if (!matches.length) {
-          root.innerHTML = `
-            <div class="empty-state">
-              <h3 style="margin-top:0">No matching tips found for "${escapeHtml(searchQuery)}"</h3>
-              <p>Try a broader word like <em>sleep</em>, <em>feeding</em>, <em>labor</em>, <em>hospital</em>, or reset the role filter.</p>
-            </div>
-          `;
-          return;
-        }
-
-        root.innerHTML = `
-          <div class="section-label" style="margin-top:8px">
-            <h3>Search Results for "${escapeHtml(searchQuery)}"</h3>
-            <span>${matches.length} of ${tips.length} tips</span>
+      const essentialsHtml = ch.essentials.map(e => `
+        <article class="essential-card ${e.tint || ''}">
+          <div class="essential-head">
+            <span class="essential-icon">${e.icon}</span>
+            <h3>${e.title}</h3>
           </div>
-          <div class="tips-grid">
-            ${matches.map(t => renderTipCard(t, true)).join('')}
-          </div>
-        `;
-        bindExpandButtons(root);
-        return;
-      }
+          ${e.lead ? `<p class="essential-lead">${e.lead}</p>` : ''}
+          ${e.bullets ? `<ul class="clean-list">${e.bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+          ${e.table ? `
+            <table class="compare-table">
+              <thead><tr>${e.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>${e.table.rows.map(r => `<tr>${r.map((cell, ci) => `<td>${ci === 0 ? `<strong>${cell}</strong>` : cell}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>
+          ` : ''}
+          ${e.script ? `
+            <div class="script-box" id="copyScriptText">${e.script}</div>
+            <button class="btn btn-sm" id="copyScriptBtn">📋 Copy message</button>
+          ` : ''}
+        </article>
+      `).join('');
 
-      const stage = STAGES.find(s => s.id === activeStage) || STAGES[0];
-      const stageIdx = STAGES.findIndex(s => s.id === stage.id);
-      const allStageTips = filterByRole(getStageTips(stage.id));
-      const coreTips = allStageTips.filter(t => t.sub !== 'comfort');
-      const comfortTips = allStageTips.filter(t => t.sub === 'comfort');
-
-      let checklistHtml = '';
-      if (stage.checklistGroups && stage.checklistGroups.length) {
-        checklistHtml = stage.checklistGroups.map((g, gi) => {
-          const doneCount = g.items.filter(c => checkedState[c.id]).length;
-          return `
-            <div class="panel ${g.panelClass || ''}" data-group-idx="${gi}">
-              <h3>${g.title}</h3>
-              <p class="panel-sub">${doneCount} of ${g.items.length} checked off · saves automatically</p>
-              <ul class="checklist">
-                ${g.items.map(item => `
-                  <li class="check-item ${checkedState[item.id] ? 'done' : ''}" data-check="${item.id}">
-                    <input type="checkbox" ${checkedState[item.id] ? 'checked' : ''} aria-label="Check item" />
-                    <span class="check-text">${item.text}</span>
-                  </li>
-                `).join('')}
-              </ul>
-            </div>
-          `;
-        }).join('');
-      } else if (stage.checklist && stage.checklist.length) {
-        const doneCount = stage.checklist.filter(c => checkedState[c.id]).length;
-        checklistHtml = `
-          <div class="panel">
-            <h3>✅ ${stage.navLabel.replace(/^\d+\.\s*/, '')} Checklist</h3>
-            <p class="panel-sub">${doneCount} of ${stage.checklist.length} checked off · saves automatically</p>
-            <ul class="checklist">
-              ${stage.checklist.map(item => `
-                <li class="check-item ${checkedState[item.id] ? 'done' : ''}" data-check="${item.id}">
-                  <input type="checkbox" ${checkedState[item.id] ? 'checked' : ''} aria-label="Check item" />
-                  <span class="check-text">${item.text}</span>
-                </li>
-              `).join('')}
-            </ul>
-          </div>
-        `;
-      }
-
-      const toolsBlock = (checklistHtml || stage.cheatHtml) ? `
-        <div class="stage-tools-grid">
-          ${checklistHtml}
-          ${stage.cheatHtml}
-        </div>
-      ` : '';
-
-      const coreGrid = coreTips.length
-        ? `<div class="tips-grid">${coreTips.map(t => renderTipCard(t, stage.id === 'top10')).join('')}</div>`
-        : `<div class="empty-state">No tips match the current role filter in this stage. Try clicking <strong>All</strong> above.</div>`;
-
-      const comfortBlock = comfortTips.length ? `
-        <details class="extra-group">
-          <summary>
-            <span>🌿 More Late-Pregnancy Comfort &amp; Prep Tips (${comfortTips.length})</span>
-            <span style="font-family:inherit;font-size:0.84rem;color:var(--sage);font-weight:600">Click to expand ▾</span>
-          </summary>
-          <div class="tips-grid">
-            ${comfortTips.map(t => renderTipCard(t, false)).join('')}
-          </div>
-        </details>
-      ` : '';
-
-      const prevStage = stageIdx > 0 ? STAGES[stageIdx - 1] : null;
-      const nextStage = stageIdx < STAGES.length - 1 ? STAGES[stageIdx + 1] : null;
-
-      root.innerHTML = `
-        <section class="stage-header">
-          <div class="stage-kicker">${stage.kicker}</div>
-          <h2>${stage.title}</h2>
-          <p>${stage.summary}</p>
+      document.getElementById('appRoot').innerHTML = `
+        <section class="welcome">
+          <div class="welcome-kicker">Calm First-Time Parents’ Playbook</div>
+          <h1>Welcome Home, Baby</h1>
+          <p>Everything you actually need to know—from getting ready today through your first month home—in six calm, 2-minute chapters.</p>
         </section>
 
-        ${toolsBlock}
+        ${stepperHtml}
 
-        <div class="section-label">
-          <h3>📚 Curated Notes</h3>
-          <span>Showing ${coreTips.length} tip${coreTips.length === 1 ? '' : 's'}${activeRole !== 'all' ? ' (filtered)' : ''}</span>
+        <section class="chapter-hero">
+          <div class="chapter-meta">
+            <span class="chapter-tag">${ch.shortNum} · ${ch.shortName}</span>
+            <span class="read-time">⏱ ${ch.readTime}</span>
+          </div>
+          <h2>${ch.title}</h2>
+          <p>${ch.intro}</p>
+          <div class="reassurance-note">🌿 ${ch.reassurance}</div>
+        </section>
+
+        <div class="section-heading">What Actually Matters Right Now</div>
+        <div class="essentials-stack">${essentialsHtml}</div>
+
+        <div class="section-heading">How to Take Care of Each Other</div>
+        <div class="team-grid">
+          <div class="team-card team-dad">
+            <h3>🤝 Dad’s Job</h3>
+            <ul class="clean-list">${ch.dadJob.map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
+          <div class="team-card team-mom">
+            <h3>💛 For Mom</h3>
+            <ul class="clean-list">${ch.momCare.map(x => `<li>${x}</li>`).join('')}</ul>
+          </div>
         </div>
 
-        ${coreGrid}
-        ${comfortBlock}
+        <div class="section-heading">Quick Stage Checklist</div>
+        <section class="checklist-card">
+          <div class="checklist-top">
+            <h3>✅ ${ch.shortName} Checklist</h3>
+            <span class="check-pill" id="stageCheckCount">${doneCount} / ${ch.checklist.length} done</span>
+          </div>
+          <ul class="checklist">
+            ${ch.checklist.map(item => `
+              <li class="check-row ${checked[item.id] ? 'done' : ''}" data-id="${item.id}">
+                <input type="checkbox" ${checked[item.id] ? 'checked' : ''} aria-label="Check item" />
+                <span class="check-label">${item.text}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </section>
 
-        <div class="stage-pager">
-          ${prevStage ? `<button class="btn" data-goto="${prevStage.id}">← ${prevStage.navLabel}</button>` : '<span></span>'}
-          ${nextStage ? `<button class="btn btn-sage" data-goto="${nextStage.id}">Next: ${nextStage.navLabel} →</button>` : '<span></span>'}
+        <div class="chapter-footer">
+          <div class="pager-row">
+            ${prev ? `<button class="btn" data-chapter="${prev.id}">← ${prev.shortName}</button>` : '<span></span>'}
+            ${next ? `<button class="btn btn-primary" data-chapter="${next.id}">Next: ${next.shortName} →</button>` : `<button class="btn btn-primary" id="goLibraryEnd">Explore All 143 Notes →</button>`}
+          </div>
+          <div class="library-nudge">
+            Want to dig deeper or check a specific question?
+            <button id="openStageNotes">Browse ${relatedCount} related notes</button> or
+            <button id="openPedNotes">check the 22 Pediatrician/OB topics</button>.
+          </div>
         </div>
+
+        <p class="disclaimer">General informational guide for new parents. Always check with your OB, midwife, or pediatrician for medical advice.</p>
       `;
 
-      // Bind checklists
-      root.querySelectorAll('.check-item').forEach(li => {
-        const cb = li.querySelector('input[type="checkbox"]');
-        const id = li.dataset.check;
-        const toggle = () => {
-          checkedState[id] = cb.checked;
-          li.classList.toggle('done', cb.checked);
-          saveChecklist();
-          const panel = li.closest('.panel');
-          const sub = panel.querySelector('.panel-sub');
-          if (sub) {
-            const gIdx = panel.dataset.groupIdx;
-            const list = (gIdx !== undefined && stage.checklistGroups) ? stage.checklistGroups[Number(gIdx)].items : stage.checklist;
-            if (list) {
-              const d = list.filter(c => checkedState[c.id]).length;
-              sub.textContent = `${d} of ${list.length} checked off · saves automatically`;
-            }
-          }
-        };
-        cb.addEventListener('change', toggle);
-        li.addEventListener('click', (e) => {
-          if (e.target !== cb) {
-            cb.checked = !cb.checked;
-            toggle();
-          }
-        });
-      });
-
-      // Bind pager
-      root.querySelectorAll('[data-goto]').forEach(btn => {
+      // Bind stepper & pager
+      document.querySelectorAll('[data-chapter]').forEach(btn => {
         btn.addEventListener('click', () => {
-          activeStage = btn.dataset.goto;
-          renderTabs();
-          renderContent();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          activeChapter = btn.dataset.chapter;
+          renderGuide();
+          window.scrollTo({ top: 150, behavior: 'smooth' });
         });
       });
 
-      bindExpandButtons(root);
+      // Bind checkboxes
+      document.querySelectorAll('.check-row').forEach(row => {
+        const cb = row.querySelector('input[type="checkbox"]');
+        const id = row.dataset.id;
+        const update = () => {
+          checked[id] = cb.checked;
+          row.classList.toggle('done', cb.checked);
+          saveChecked();
+          const d = ch.checklist.filter(i => checked[i.id]).length;
+          document.getElementById('stageCheckCount').textContent = `${d} / ${ch.checklist.length} done`;
+        };
+        cb.addEventListener('change', update);
+        row.addEventListener('click', e => {
+          if (e.target !== cb) { cb.checked = !cb.checked; update(); }
+        });
+      });
+
+      // Copy script button
+      const copyBtn = document.getElementById('copyScriptBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const txt = document.getElementById('copyScriptText').innerText.replace(/^[“"]|[”"]$/g, '').trim();
+          navigator.clipboard.writeText(txt).then(() => {
+            copyBtn.textContent = '✅ Copied!';
+            setTimeout(() => { copyBtn.textContent = '📋 Copy message'; }, 1800);
+          });
+        });
+      }
+
+      // Library shortcuts
+      const openStageNotes = document.getElementById('openStageNotes');
+      if (openStageNotes) openStageNotes.addEventListener('click', () => setMode('library', ch.libraryFilter));
+      const openPedNotes = document.getElementById('openPedNotes');
+      if (openPedNotes) openPedNotes.addEventListener('click', () => setMode('library', 'ped-check'));
+      const goLibEnd = document.getElementById('goLibraryEnd');
+      if (goLibEnd) goLibEnd.addEventListener('click', () => setMode('library', 'all'));
     }
 
-    function copyVisitorScript() {
-      const text = document.getElementById('visitorScript').innerText.trim();
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector('.copy-btn');
-        if (btn) {
-          btn.textContent = '✅ Copied!';
-          setTimeout(() => { btn.textContent = '📋 Copy message'; }, 1800);
-        }
+    function renderLibrary() {
+      const filters = [
+        { id: 'all', label: `All (${allTips.length})` },
+        { id: 'top10', label: '⭐ Top 10' },
+        { id: 'ped-check', label: '🏥 Ped / OB Check (22)' },
+        { id: 'day-of', label: 'Prep & Labor' },
+        { id: 'hospital', label: 'Hospital' },
+        { id: 'coming-home', label: 'Coming Home' },
+        { id: 'first-day', label: 'First Day' },
+        { id: 'first-week', label: 'First Week' },
+        { id: 'first-month', label: 'First Month' },
+        { id: 'later', label: '🌱 Months 2–12+ (21)' }
+      ];
+
+      let list = allTips;
+      if (libFilter === 'top10') {
+        list = allTips.filter(t => t.top10).sort((a, b) => (a.top10Num || 99) - (b.top10Num || 99));
+      } else if (libFilter !== 'all') {
+        list = allTips.filter(t => t.bucket === libFilter);
+      }
+
+      if (libQuery.trim()) {
+        const q = libQuery.trim().toLowerCase();
+        list = list.filter(t =>
+          t.title.toLowerCase().includes(q) ||
+          t.details.toLowerCase().includes(q) ||
+          (t.category || '').toLowerCase().includes(q)
+        );
+      }
+
+      document.getElementById('appRoot').innerHTML = `
+        <section class="library-header">
+          <h1>Full Reference Library</h1>
+          <p>Search all ${allTips.length} curated notes, the 22 social-media-vs-medical-guidance checks, and future tips for months 2–12+. Tap any note to expand.</p>
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="libSearchInput" value="${escapeHtml(libQuery)}" placeholder="Search anything (swaddle, jaundice, colostrum, fever, solids...)" />
+            <button class="search-clear" id="libSearchClear" style="display:${libQuery ? 'block' : 'none'}" aria-label="Clear">✕</button>
+          </div>
+          <div class="lib-tabs">
+            ${filters.map(f => `<button class="lib-tab ${f.id === libFilter ? 'active' : ''}" data-lib="${f.id}">${f.label}</button>`).join('')}
+          </div>
+        </section>
+
+        <div class="lib-count">Showing ${list.length} note${list.length === 1 ? '' : 's'}</div>
+
+        <div class="lib-list">
+          ${list.length ? list.map(t => `
+            <details class="note-accordion ${t.pedCheck ? 'is-ped' : ''}">
+              <summary>
+                <div class="note-summary-left">
+                  <span>${escapeHtml(t.title)}</span>
+                  <div class="note-pills">
+                    ${t.top10 ? `<span class="pill pill-top">⭐ Top 10 #${t.top10Num}</span>` : ''}
+                    ${t.pedCheck ? `<span class="pill pill-ped">🏥 Ask Ped / OB</span>` : ''}
+                    <span class="pill">${STAGE_NAMES[t.bucket] || escapeHtml(t.category || '')}</span>
+                  </div>
+                </div>
+                <span style="color:var(--ink-soft);font-size:0.85rem">▾</span>
+              </summary>
+              <div class="note-body">
+                <div>${escapeHtml(t.details)}</div>
+                ${t.firstSource ? `<div class="note-source"><a href="${escapeHtml(t.firstSource)}" target="_blank" rel="noopener">View reference clip ↗</a></div>` : ''}
+              </div>
+            </details>
+          `).join('') : `<div class="essential-card" style="text-align:center;color:var(--ink-muted)">No matching notes found. Try clearing the search or switching to <strong>All</strong>.</div>`}
+        </div>
+
+        <div style="margin-top:26px;text-align:center">
+          <button class="btn btn-primary" id="backToGuide">← Back to the 6-Chapter Guide</button>
+        </div>
+        <p class="disclaimer">General informational guide for new parents. Always check with your OB, midwife, or pediatrician for medical advice.</p>
+      `;
+
+      const inp = document.getElementById('libSearchInput');
+      const clr = document.getElementById('libSearchClear');
+      inp.addEventListener('input', e => {
+        libQuery = e.target.value;
+        renderLibrary();
+        const newInp = document.getElementById('libSearchInput');
+        newInp.focus();
+        newInp.setSelectionRange(newInp.value.length, newInp.value.length);
+      });
+      clr.addEventListener('click', () => { libQuery = ''; renderLibrary(); });
+
+      document.querySelectorAll('[data-lib]').forEach(btn => {
+        btn.addEventListener('click', () => { libFilter = btn.dataset.lib; renderLibrary(); });
+      });
+
+      document.getElementById('backToGuide').addEventListener('click', () => setMode('guide'));
+    }
+
+    function render() {
+      if (currentMode === 'guide') renderGuide();
+      else renderLibrary();
+    }
+
+    // Top bar wiring
+    document.getElementById('modeGuide').addEventListener('click', () => setMode('guide'));
+    document.getElementById('modeLibrary').addEventListener('click', () => setMode('library'));
+    document.getElementById('brandHome').addEventListener('click', () => { activeChapter = 'ready'; setMode('guide'); });
+
+    // 2 AM Help Modal wiring
+    const helpModal = document.getElementById('helpModal');
+    const helpBody = document.getElementById('helpBody');
+    let activeHelp = 'call';
+
+    function renderHelp() {
+      helpBody.innerHTML = HELP_CONTENT[activeHelp] || HELP_CONTENT.call;
+      document.querySelectorAll('.help-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.help === activeHelp);
       });
     }
 
-    // Search wiring
-    const searchInput = document.getElementById('searchInput');
-    const searchClear = document.getElementById('searchClear');
-    searchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
-      searchClear.style.display = searchQuery ? 'block' : 'none';
-      renderTabs();
-      renderContent();
+    document.getElementById('open2am').addEventListener('click', () => {
+      renderHelp();
+      helpModal.classList.add('open');
     });
-    searchClear.addEventListener('click', () => {
-      searchQuery = '';
-      searchInput.value = '';
-      searchClear.style.display = 'none';
-      renderTabs();
-      renderContent();
+    document.getElementById('close2am').addEventListener('click', () => helpModal.classList.remove('open'));
+    helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') helpModal.classList.remove('open'); });
+    document.querySelectorAll('.help-tab').forEach(btn => {
+      btn.addEventListener('click', () => { activeHelp = btn.dataset.help; renderHelp(); });
     });
 
-    // Role filter wiring
-    document.getElementById('roleFilters').querySelectorAll('.role-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeRole = btn.dataset.role;
-        document.getElementById('roleFilters').querySelectorAll('.role-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        renderContent();
-      });
-    });
-
-    // Emergency modal wiring
-    const modal = document.getElementById('redFlagsModal');
-    document.getElementById('openRedFlags').addEventListener('click', () => modal.classList.add('open'));
-    document.getElementById('closeRedFlags').addEventListener('click', () => modal.classList.remove('open'));
-    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('open'); });
-
-    // Init
-    updateProgress();
-    renderTabs();
-    renderContent();
+    render();
   </script>
 </body>
 </html>
