@@ -701,6 +701,160 @@
 
     .pill-top { background: #FBF0D5; color: #8F5F10; }
     .pill-ped { background: #FBE6DF; color: #A64933; }
+    .pill-watched { background: #E3F1EA; color: #265944; }
+    .pill-star { background: #FFF2CC; color: #8A5B10; }
+    .pill-demo { background: #E8EFFA; color: #2A528A; }
+
+    .note-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: var(--surface-warm);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .note-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .note-accordion.is-watched {
+      border-color: #CFE2D7;
+      background: #FCFDFC;
+    }
+
+    .note-accordion.is-highlighted {
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(56, 89, 77, 0.18);
+    }
+
+    .note-actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover { border-color: var(--sage); color: var(--ink); }
+    .mini-btn.primary { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
+    .mini-btn.primary:hover { background: var(--sage-hover); color: #FFFFFF; }
+    .mini-btn.active-watched { background: #E3F1EA; border-color: #B9D8C7; color: #265944; }
+    .mini-btn.active-star { background: #FFF2CC; border-color: #E7CC7A; color: #8A5B10; }
+
+    .watch-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin: 14px 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .watch-bar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 220px;
+    }
+
+    .watch-bar-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .watch-track {
+      width: 100%;
+      max-width: 280px;
+      height: 7px;
+      background: var(--surface-warm);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .watch-fill {
+      height: 100%;
+      background: var(--sage);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-pill.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFFFFF;
+    }
+
+    .reset-wrap {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .reset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reset-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+      background: var(--surface-red);
+    }
 
     .note-body {
       padding: 0 18px 16px;
@@ -1571,16 +1725,73 @@
       }
     ];
 
+    const WATCHED_KEY = 'newborn_playbook_watched_v1';
+    const STARRED_KEY = 'newborn_playbook_starred_v1';
+
+    const PHYSICAL_DEMO_TITLES = new Set([
+      "Help through contractions",
+      "Breathing through labor",
+      "Slow pushing and good positions",
+      "Keep moving late in pregnancy",
+      "Easing pelvic pain in pregnancy",
+      "Roll to your side to get up",
+      "Choking first aid if she's pregnant",
+      "If baby is breech or sideways late in pregnancy",
+      "Rear-facing car seat",
+      "Gentle diaper changes",
+      "Lift her the safe way",
+      "Gas relief",
+      "Hip-swirl burping trick",
+      "Burp her without getting up",
+      "Calming an inconsolable baby",
+      "Easier crib transfers",
+      "Breastfeeding basics",
+      "Tummy time",
+      "Preventing a flat head (and tight-neck red flags)",
+      "Gentle recovery moves from day one",
+      "Recovery supplies to have at home",
+      "Straw drinking",
+      "Something stuck in her nose"
+    ]);
+
+    let watched = {};
+    let starred = {};
+    try { watched = JSON.parse(localStorage.getItem(WATCHED_KEY) || '{}'); } catch (e) { watched = {}; }
+    try { starred = JSON.parse(localStorage.getItem(STARRED_KEY) || '{}'); } catch (e) { starred = {}; }
+
     let currentMode = 'guide'; // 'guide' | 'positions' | 'library'
     let activeChapter = 'ready';
     let posFilter = 'all';
     let libFilter = 'all';
+    let libStatus = 'all'; // 'all' | 'unwatched' | 'watched' | 'starred' | 'demos'
     let libQuery = '';
 
     const allTips = window.NEWBORN_TIPS || [];
 
     function saveChecked() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch (e) {}
+    }
+
+    function saveWatched() {
+      try { localStorage.setItem(WATCHED_KEY, JSON.stringify(watched)); } catch (e) {}
+    }
+
+    function saveStarred() {
+      try { localStorage.setItem(STARRED_KEY, JSON.stringify(starred)); } catch (e) {}
+    }
+
+    function resetAllProgress() {
+      const ok = window.confirm('Reset all saved checklists, watched videos, and starred notes?\n\n(Great for a fresh start or baby #2!)');
+      if (!ok) return;
+      checked = {};
+      watched = {};
+      starred = {};
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(WATCHED_KEY);
+        localStorage.removeItem(STARRED_KEY);
+      } catch (e) {}
+      render();
     }
 
     function escapeHtml(s) {
@@ -1702,6 +1913,9 @@
           </div>
         </div>
 
+        <div class="reset-wrap">
+          <button class="reset-btn" id="resetGuideBtn">🔄 Reset All Progress (for next baby!)</button>
+        </div>
         <p class="disclaimer">General informational guide for new parents. Always check with your OB, midwife, or pediatrician for medical advice.</p>
       `;
 
@@ -1752,9 +1966,11 @@
       if (openPedNotes) openPedNotes.addEventListener('click', () => setMode('library', 'ped-check'));
       const goLibEnd = document.getElementById('goLibraryEnd');
       if (goLibEnd) goLibEnd.addEventListener('click', () => setMode('library', 'all'));
+      const resetGuideBtn = document.getElementById('resetGuideBtn');
+      if (resetGuideBtn) resetGuideBtn.addEventListener('click', resetAllProgress);
     }
 
-    function renderLibrary() {
+    function renderLibrary(openIdToHighlight) {
       const filters = [
         { id: 'all', label: `All (${allTips.length})` },
         { id: 'top10', label: '⭐ Top 10' },
@@ -1768,6 +1984,20 @@
         { id: 'later', label: '🌱 Months 2–12+ (21)' }
       ];
 
+      const totalWithVideo = allTips.filter(t => t.firstSource).length;
+      const watchedCount = allTips.filter(t => watched[t.id]).length;
+      const starredCount = allTips.filter(t => starred[t.id]).length;
+      const demoCount = allTips.filter(t => PHYSICAL_DEMO_TITLES.has(t.title)).length;
+      const pct = totalWithVideo ? Math.round((watchedCount / totalWithVideo) * 100) : 0;
+
+      const statusFilters = [
+        { id: 'all', label: 'All Status' },
+        { id: 'unwatched', label: `Unwatched (${allTips.length - watchedCount})` },
+        { id: 'watched', label: `✅ Watched (${watchedCount})` },
+        { id: 'starred', label: `⭐ Starred (${starredCount})` },
+        { id: 'demos', label: `🎬 Physical Demos (${demoCount})` }
+      ];
+
       let list = allTips;
       if (libFilter === 'top10') {
         list = allTips.filter(t => t.top10).sort((a, b) => (a.top10Num || 99) - (b.top10Num || 99));
@@ -1775,9 +2005,15 @@
         list = allTips.filter(t => t.bucket === libFilter);
       }
 
+      if (libStatus === 'unwatched') list = list.filter(t => !watched[t.id]);
+      else if (libStatus === 'watched') list = list.filter(t => !!watched[t.id]);
+      else if (libStatus === 'starred') list = list.filter(t => !!starred[t.id]);
+      else if (libStatus === 'demos') list = list.filter(t => PHYSICAL_DEMO_TITLES.has(t.title));
+
       if (libQuery.trim()) {
         const q = libQuery.trim().toLowerCase();
         list = list.filter(t =>
+          String(t.id) === q.replace(/^#/, '') ||
           t.title.toLowerCase().includes(q) ||
           t.details.toLowerCase().includes(q) ||
           (t.category || '').toLowerCase().includes(q)
@@ -1787,12 +2023,26 @@
       document.getElementById('appRoot').innerHTML = `
         <section class="library-header">
           <h1>Full Reference Library</h1>
-          <p>Search all ${allTips.length} curated notes, the 22 social-media-vs-medical-guidance checks, and future tips for months 2–12+. Tap any note to expand.</p>
+          <p>All ${allTips.length} notes numbered #1–#${allTips.length}. Clicking any video automatically marks it as <strong>Watched</strong> on this device.</p>
+
+          <div class="watch-bar">
+            <div class="watch-bar-left">
+              <div class="watch-bar-text">🎬 ${watchedCount} / ${totalWithVideo} videos watched (${pct}%)</div>
+              <div class="watch-track"><div class="watch-fill" style="width:${pct}%"></div></div>
+            </div>
+            <button class="btn btn-primary" id="nextUnwatchedBtn" style="padding:8px 16px;font-size:0.84rem">▶ Next Unwatched</button>
+          </div>
+
           <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input type="text" id="libSearchInput" value="${escapeHtml(libQuery)}" placeholder="Search anything (swaddle, jaundice, colostrum, fever, solids...)" />
+            <input type="text" id="libSearchInput" value="${escapeHtml(libQuery)}" placeholder="Search by keyword or #number (e.g. #42, swaddle, colostrum, fever...)" />
             <button class="search-clear" id="libSearchClear" style="display:${libQuery ? 'block' : 'none'}" aria-label="Clear">✕</button>
           </div>
+
+          <div class="status-pills">
+            ${statusFilters.map(s => `<button class="status-pill ${s.id === libStatus ? 'active' : ''}" data-status="${s.id}">${s.label}</button>`).join('')}
+          </div>
+
           <div class="lib-tabs">
             ${filters.map(f => `<button class="lib-tab ${f.id === libFilter ? 'active' : ''}" data-lib="${f.id}">${f.label}</button>`).join('')}
           </div>
@@ -1801,12 +2051,23 @@
         <div class="lib-count">Showing ${list.length} note${list.length === 1 ? '' : 's'}</div>
 
         <div class="lib-list">
-          ${list.length ? list.map(t => `
-            <details class="note-accordion ${t.pedCheck ? 'is-ped' : ''}">
+          ${list.length ? list.map(t => {
+            const isWatched = !!watched[t.id];
+            const isStarred = !!starred[t.id];
+            const isDemo = PHYSICAL_DEMO_TITLES.has(t.title);
+            const isOpen = openIdToHighlight === t.id;
+            return `
+            <details class="note-accordion ${t.pedCheck ? 'is-ped' : ''} ${isWatched ? 'is-watched' : ''} ${isOpen ? 'is-highlighted' : ''}" id="note-${t.id}" ${isOpen ? 'open' : ''}>
               <summary>
                 <div class="note-summary-left">
-                  <span>${escapeHtml(t.title)}</span>
+                  <div class="note-title-row">
+                    <span class="note-num">#${t.id}</span>
+                    <span>${escapeHtml(t.title)}</span>
+                  </div>
                   <div class="note-pills">
+                    ${isWatched ? `<span class="pill pill-watched">✅ Watched</span>` : ''}
+                    ${isStarred ? `<span class="pill pill-star">⭐ Starred</span>` : ''}
+                    ${isDemo ? `<span class="pill pill-demo">🎬 Demo</span>` : ''}
                     ${t.top10 ? `<span class="pill pill-top">⭐ Top 10 #${t.top10Num}</span>` : ''}
                     ${t.pedCheck ? `<span class="pill pill-ped">🏥 Ask Ped / OB</span>` : ''}
                     <span class="pill">${STAGE_NAMES[t.bucket] || escapeHtml(t.category || '')}</span>
@@ -1816,14 +2077,20 @@
               </summary>
               <div class="note-body">
                 <div>${escapeHtml(t.details)}</div>
-                ${t.firstSource ? `<div class="note-source"><a href="${escapeHtml(t.firstSource)}" target="_blank" rel="noopener">View reference clip ↗</a></div>` : ''}
+                <div class="note-actions">
+                  ${t.firstSource ? `<a class="mini-btn primary" data-video-click="${t.id}" href="${escapeHtml(t.firstSource)}" target="_blank" rel="noopener">▶ Watch video clip ↗</a>` : ''}
+                  <button class="mini-btn ${isWatched ? 'active-watched' : ''}" data-toggle-watched="${t.id}">${isWatched ? '✅ Watched' : 'Mark watched'}</button>
+                  <button class="mini-btn ${isStarred ? 'active-star' : ''}" data-toggle-star="${t.id}">${isStarred ? '⭐ Starred' : '☆ Star'}</button>
+                </div>
               </div>
             </details>
-          `).join('') : `<div class="essential-card" style="text-align:center;color:var(--ink-muted)">No matching notes found. Try clearing the search or switching to <strong>All</strong>.</div>`}
+          `;
+          }).join('') : `<div class="essential-card" style="text-align:center;color:var(--ink-muted)">No matching notes found. Try clearing the search or switching filters.</div>`}
         </div>
 
-        <div style="margin-top:26px;text-align:center">
+        <div style="margin-top:26px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
           <button class="btn btn-primary" id="backToGuide">← Back to the 6-Chapter Guide</button>
+          <button class="reset-btn" id="resetLibBtn" style="padding:10px 16px;font-size:0.85rem">🔄 Reset All Progress</button>
         </div>
         <p class="disclaimer">General informational guide for new parents. Always check with your OB, midwife, or pediatrician for medical advice.</p>
       `;
@@ -1843,7 +2110,63 @@
         btn.addEventListener('click', () => { libFilter = btn.dataset.lib; renderLibrary(); });
       });
 
+      document.querySelectorAll('[data-status]').forEach(btn => {
+        btn.addEventListener('click', () => { libStatus = btn.dataset.status; renderLibrary(); });
+      });
+
+      // Auto-mark watched when clicking video link
+      document.querySelectorAll('[data-video-click]').forEach(link => {
+        link.addEventListener('click', () => {
+          const id = Number(link.dataset.videoClick);
+          if (!watched[id]) {
+            watched[id] = true;
+            saveWatched();
+            setTimeout(() => renderLibrary(id), 150);
+          }
+        });
+      });
+
+      // Manual watched toggle
+      document.querySelectorAll('[data-toggle-watched]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.toggleWatched);
+          watched[id] = !watched[id];
+          if (!watched[id]) delete watched[id];
+          saveWatched();
+          renderLibrary(id);
+        });
+      });
+
+      // Star toggle
+      document.querySelectorAll('[data-toggle-star]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.toggleStar);
+          starred[id] = !starred[id];
+          if (!starred[id]) delete starred[id];
+          saveStarred();
+          renderLibrary(id);
+        });
+      });
+
+      // Next unwatched button
+      document.getElementById('nextUnwatchedBtn').addEventListener('click', () => {
+        const nextItem = list.find(t => !watched[t.id] && t.firstSource) || allTips.find(t => !watched[t.id] && t.firstSource);
+        if (!nextItem) {
+          alert('🎉 You’ve watched every single video!');
+          return;
+        }
+        if (!list.some(t => t.id === nextItem.id)) {
+          libFilter = 'all';
+          libStatus = 'all';
+          libQuery = '';
+        }
+        renderLibrary(nextItem.id);
+        const el = document.getElementById(`note-${nextItem.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
       document.getElementById('backToGuide').addEventListener('click', () => setMode('guide'));
+      document.getElementById('resetLibBtn').addEventListener('click', resetAllProgress);
     }
 
     function renderPositions() {
