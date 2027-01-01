@@ -8,8 +8,18 @@
   const TRACKER_LOGS_KEY = 'baby_tracker_logs_v1';
   const TRACKER_SETTINGS_KEY = 'baby_tracker_settings_v1';
 
+  const DEFAULT_SYNC_SERVER = 'https://newborn-sync-api-production.up.railway.app';
   const MAX_TOMBSTONES = 200;
   const POLL_INTERVAL_MS = 15000;
+
+  const ROOM_ADJECTIVES = [
+    'sunny', 'cozy', 'calm', 'gentle', 'happy', 'warm',
+    'sweet', 'bright', 'mellow', 'snug', 'soft', 'golden'
+  ];
+  const ROOM_NOUNS = [
+    'cedar', 'panda', 'otter', 'koala', 'bunny', 'robin',
+    'acorn', 'cloud', 'pebble', 'sprout', 'clover', 'meadow'
+  ];
 
   let eventSource = null;
   let pollTimer = null;
@@ -287,11 +297,19 @@
     return { dbUrl: dbUrl, roomCode: roomCode };
   }
 
+  function generateRoomCode() {
+    const adj = ROOM_ADJECTIVES[Math.floor(Math.random() * ROOM_ADJECTIVES.length)];
+    const noun = ROOM_NOUNS[Math.floor(Math.random() * ROOM_NOUNS.length)];
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return adj + '-' + noun + '-' + num;
+  }
+
   function setSyncConfig(input) {
     const opts = input && typeof input === 'object' ? input : {};
-    const dbUrl = normalizeDbUrl(opts.dbUrl || '');
+    const rawDbUrl = typeof opts.dbUrl === 'string' ? opts.dbUrl.trim() : '';
+    const dbUrl = rawDbUrl ? normalizeDbUrl(rawDbUrl) : DEFAULT_SYNC_SERVER;
     if (!dbUrl) {
-      throw new Error('Database URL must be a valid https:// URL.');
+      throw new Error('Sync server URL must be a valid https:// URL.');
     }
     const roomCode = normalizeRoomCode(opts.roomCode || '');
     if (!roomCode) {
@@ -301,6 +319,16 @@
     writeJson(SYNC_CONFIG_KEY, cfg);
     startListening();
     return cfg;
+  }
+
+  function startOneClickSync() {
+    const roomCode = generateRoomCode();
+    setSyncConfig({ dbUrl: DEFAULT_SYNC_SERVER, roomCode: roomCode });
+    pushState();
+    return {
+      shareUrl: buildShareUrl(),
+      roomCode: roomCode
+    };
   }
 
   function stopTransport() {
@@ -329,10 +357,14 @@
     if (!cfg.dbUrl || !cfg.roomCode) return '';
     const profile = getProfile();
     const payload = {
-      dbUrl: cfg.dbUrl,
-      roomCode: cfg.roomCode,
-      babyName: profile.babyName
+      roomCode: cfg.roomCode
     };
+    if (cfg.dbUrl !== DEFAULT_SYNC_SERVER) {
+      payload.dbUrl = cfg.dbUrl;
+    }
+    if (profile.babyName) {
+      payload.babyName = profile.babyName;
+    }
     const encoded = base64UrlEncode(JSON.stringify(payload));
     const origin = (global.location && global.location.origin) || '';
     const pathname = (global.location && global.location.pathname) || '';
@@ -356,7 +388,8 @@
     }
 
     if (!decoded || typeof decoded !== 'object') return false;
-    const dbUrl = normalizeDbUrl(decoded.dbUrl || '');
+    const rawDbUrl = typeof decoded.dbUrl === 'string' ? decoded.dbUrl.trim() : '';
+    const dbUrl = rawDbUrl ? normalizeDbUrl(rawDbUrl) : DEFAULT_SYNC_SERVER;
     const roomCode = normalizeRoomCode(decoded.roomCode || '');
     if (!dbUrl || !roomCode) return false;
 
@@ -438,7 +471,7 @@
         if (!res.ok) {
           const msg =
             res.status === 401 || res.status === 403
-              ? 'Permission denied — check Firebase rules'
+              ? 'Permission denied — check sync server rules'
               : 'Sync upload failed (HTTP ' + res.status + ')';
           setStatus('error', msg);
           return false;
@@ -568,7 +601,7 @@
         if (!res.ok) {
           const msg =
             res.status === 401 || res.status === 403
-              ? 'Permission denied — check Firebase rules'
+              ? 'Permission denied — check sync server rules'
               : 'Sync failed (HTTP ' + res.status + ')';
           setStatus('error', msg);
           return null;
@@ -670,7 +703,7 @@
           es.close();
         } catch (_) {}
         if (eventSource === es) eventSource = null;
-        setStatus('error', 'Sync access revoked — check Firebase rules');
+        setStatus('error', 'Sync access revoked');
         startPollingFallback(endpoint, gen);
       });
 
@@ -680,7 +713,7 @@
           es.close();
         } catch (_) {}
         if (eventSource === es) eventSource = null;
-        setStatus('error', 'Sync access revoked — check Firebase rules');
+        setStatus('error', 'Sync access revoked');
         startPollingFallback(endpoint, gen);
       });
 
@@ -729,10 +762,13 @@
   }
 
   global.FamilySync = {
+    DEFAULT_SYNC_SERVER: DEFAULT_SYNC_SERVER,
     getProfile: getProfile,
     setBabyName: setBabyName,
     getSyncConfig: getSyncConfig,
     setSyncConfig: setSyncConfig,
+    generateRoomCode: generateRoomCode,
+    startOneClickSync: startOneClickSync,
     clearSync: clearSync,
     getStatus: getStatus,
     buildShareUrl: buildShareUrl,

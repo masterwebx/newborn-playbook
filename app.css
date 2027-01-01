@@ -1655,8 +1655,51 @@ summary:focus-visible {
 }
 
 .settings-feedback[hidden],
-.settings-actions [hidden] {
+.settings-actions [hidden],
+.sync-state-panel[hidden] {
   display: none !important;
+}
+
+.sync-oneclick-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 0.95rem;
+  justify-content: center;
+}
+
+.sync-room-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sage);
+  border: 1px solid #D2E0D8;
+}
+
+.sync-room-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.sync-room-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--sage);
+  background: rgba(255, 255, 255, 0.8);
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #C8DAD0;
+}
+
+.settings-details-body {
+  padding: 4px 13px 14px;
+  border-top: 1px solid var(--border-soft);
 }
 
 .settings-details {

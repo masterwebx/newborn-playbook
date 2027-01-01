@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baby-guide-v2.3.0';
+const CACHE_NAME = 'baby-guide-v2.4.0';
 
 const PRECACHE_URLS = [
   './',
@@ -42,10 +42,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Never intercept live EventSource (SSE) streams or Firebase Realtime Database requests
+  // Never intercept live EventSource (SSE) streams or sync backend / Firebase Realtime Database requests
   const acceptHeader = request.headers.get('accept') || '';
   if (
     acceptHeader.includes('text/event-stream') ||
+    url.hostname.endsWith('.up.railway.app') ||
     url.hostname.endsWith('.firebaseio.com') ||
     url.hostname.endsWith('.firebasedatabase.app')
   ) {

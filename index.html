@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.3.0</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.4.0</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -109,7 +109,7 @@
           <div class="settings-card-head">
             <h3>👶 Personalize</h3>
           </div>
-          <p class="settings-desc">Stored privately on your device (and synced only if you connect your own Firebase room below).</p>
+          <p class="settings-desc">Stored privately on your device (and synced with your partner if you turn on Live Two-Phone Sync below).</p>
           <div class="settings-field">
             <label for="babyNameInput">Baby’s Name</label>
             <input type="text" id="babyNameInput" placeholder="e.g. Leo, Maya, Baby..." maxlength="40" autocomplete="off" />
@@ -121,36 +121,46 @@
 
         <section class="settings-card">
           <div class="settings-card-head">
-            <h3>🔄 Live Two-Phone Sync (Firebase)</h3>
+            <h3>🔄 Live Two-Phone Sync</h3>
             <span class="sync-status-pill" id="syncStatusBadge">Not connected</span>
           </div>
-          <p class="settings-desc">Keep feeds, diapers, and timer synced live between both parents’ phones using your own free Firebase Realtime Database.</p>
-          <div class="settings-field">
-            <label for="syncDbUrl">Firebase Realtime Database URL</label>
-            <input type="url" id="syncDbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" autocapitalize="none" spellcheck="false" />
+
+          <div class="sync-state-panel" id="syncDisconnectedView">
+            <p class="settings-desc">Keep feeds, diapers, and timer synced live between both parents’ phones—no account or setup needed.</p>
+            <button class="btn btn-primary sync-oneclick-btn" id="startOneClickSyncBtn" type="button">🔗 Start Sync &amp; Copy Partner Link</button>
           </div>
-          <div class="settings-field">
-            <label for="syncRoomCode">Family Room Code</label>
-            <div class="settings-input-row">
-              <input type="text" id="syncRoomCode" placeholder="e.g. sunny-panda-42" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" />
-              <button class="settings-icon-btn" id="generateRoomCodeBtn" type="button" title="Generate random code" aria-label="Generate random code">🎲</button>
+
+          <div class="sync-state-panel" id="syncConnectedView" hidden>
+            <div class="sync-room-summary">
+              <span class="sync-room-label">Family Room</span>
+              <code class="sync-room-code" id="syncActiveRoomCode"></code>
+            </div>
+            <div class="settings-actions">
+              <button class="btn btn-primary" id="copySyncLinkBtn" type="button">📋 Copy Partner Sync Link</button>
+              <button class="btn settings-danger-btn" id="disconnectSyncBtn" type="button">Disconnect</button>
             </div>
           </div>
-          <div class="settings-actions">
-            <button class="btn btn-primary" id="connectSyncBtn" type="button">Connect &amp; Sync</button>
-            <button class="btn" id="copySyncLinkBtn" type="button">📋 Copy Partner Sync Link</button>
-            <button class="btn settings-danger-btn" id="disconnectSyncBtn" type="button" hidden>Disconnect</button>
-          </div>
+
           <p class="settings-feedback" id="syncFormFeedback" hidden></p>
 
-          <details class="settings-details">
-            <summary>How to set up free Firebase in 60 seconds</summary>
-            <ol class="settings-steps">
-              <li>Go to <strong>console.firebase.google.com</strong> and click <strong>Create a project</strong> (you can turn off Google Analytics).</li>
-              <li>In the left menu, open <strong>Build → Realtime Database</strong> and click <strong>Create Database</strong>.</li>
-              <li>Choose <strong>Start in test mode</strong>, then copy your database URL ending in <code>.firebaseio.com</code>.</li>
-              <li>Paste it above, pick or roll a Room Code, tap <strong>Connect &amp; Sync</strong>, then tap <strong>Copy Partner Sync Link</strong> and text your partner!</li>
-            </ol>
+          <details class="settings-details" id="syncAdvancedDetails">
+            <summary>Advanced: Custom sync server or join by code</summary>
+            <div class="settings-details-body">
+              <div class="settings-field">
+                <label for="syncRoomCode">Family Room Code</label>
+                <div class="settings-input-row">
+                  <input type="text" id="syncRoomCode" placeholder="e.g. sunny-cedar-4829" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" />
+                  <button class="settings-icon-btn" id="generateRoomCodeBtn" type="button" title="Generate random code" aria-label="Generate random code">🎲</button>
+                </div>
+              </div>
+              <div class="settings-field">
+                <label for="syncDbUrl">Custom Server / Firebase URL (optional)</label>
+                <input type="url" id="syncDbUrl" placeholder="Leave blank for built-in sync, or https://...firebaseio.com" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              </div>
+              <div class="settings-actions">
+                <button class="btn" id="connectSyncBtn" type="button">Connect / Join Room</button>
+              </div>
+            </div>
           </details>
         </section>
       </div>
@@ -605,9 +615,18 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '2.3.0';
+    const APP_VERSION = '2.4.0';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '2.4.0',
+        title: '1-Click Family Sync',
+        items: [
+          '1-Click Family Sync — no Firebase setup needed! Tap one button in Settings to copy a private sync link for your partner.',
+          'Shorter, cleaner partner sync links that connect automatically in one tap.',
+          'Optional custom sync server / Firebase URL tucked neatly under Advanced settings.'
+        ]
+      },
       {
         version: '2.3.0',
         title: 'Baby Name Personalization & Live Two-Phone Sync',
@@ -1431,6 +1450,10 @@
     const babyNameInput = document.getElementById('babyNameInput');
     const saveBabyNameBtn = document.getElementById('saveBabyNameBtn');
     const syncStatusBadge = document.getElementById('syncStatusBadge');
+    const syncDisconnectedView = document.getElementById('syncDisconnectedView');
+    const syncConnectedView = document.getElementById('syncConnectedView');
+    const syncActiveRoomCode = document.getElementById('syncActiveRoomCode');
+    const startOneClickSyncBtn = document.getElementById('startOneClickSyncBtn');
     const syncDbUrlInput = document.getElementById('syncDbUrl');
     const syncRoomCodeInput = document.getElementById('syncRoomCode');
     const generateRoomCodeBtn = document.getElementById('generateRoomCodeBtn');
@@ -1438,6 +1461,7 @@
     const copySyncLinkBtn = document.getElementById('copySyncLinkBtn');
     const disconnectSyncBtn = document.getElementById('disconnectSyncBtn');
     const syncFormFeedback = document.getElementById('syncFormFeedback');
+    const syncAdvancedDetails = document.getElementById('syncAdvancedDetails');
     const appToast = document.getElementById('appToast');
     let appToastTimer = null;
 
@@ -1486,6 +1510,29 @@
       syncFormFeedback.hidden = false;
     }
 
+    async function copyTextToClipboard(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch (e) {
+        return false;
+      }
+    }
+
     function updateSyncStatusBadge(status) {
       if (!syncStatusBadge) return;
       const st = status || window.FamilySync?.getStatus?.() || { state: 'disconnected', message: '' };
@@ -1503,26 +1550,34 @@
       }
       const cfg = window.FamilySync?.getSyncConfig?.() || {};
       const hasConfig = Boolean(cfg.dbUrl && cfg.roomCode);
-      if (disconnectSyncBtn) {
-        disconnectSyncBtn.hidden = !(st.state === 'connected' || st.state === 'connecting' || hasConfig);
-      }
+      const isConnectedView = hasConfig || st.state === 'connected' || st.state === 'connecting';
+      if (syncDisconnectedView) syncDisconnectedView.hidden = isConnectedView;
+      if (syncConnectedView) syncConnectedView.hidden = !isConnectedView;
+      if (syncActiveRoomCode) syncActiveRoomCode.textContent = cfg.roomCode || '';
     }
 
     function generateRandomRoomCode() {
+      if (window.FamilySync?.generateRoomCode) {
+        return window.FamilySync.generateRoomCode();
+      }
       const adj = ['sunny', 'cozy', 'calm', 'gentle', 'happy', 'warm', 'sweet', 'bright', 'mellow', 'snug'];
-      const noun = ['panda', 'otter', 'koala', 'bunny', 'robin', 'acorn', 'cloud', 'pebble', 'sprout', 'clover'];
+      const noun = ['cedar', 'panda', 'otter', 'koala', 'bunny', 'robin', 'acorn', 'cloud', 'pebble', 'sprout'];
       const a = adj[Math.floor(Math.random() * adj.length)];
       const n = noun[Math.floor(Math.random() * noun.length)];
-      const num = Math.floor(10 + Math.random() * 90);
+      const num = Math.floor(1000 + Math.random() * 9000);
       return `${a}-${n}-${num}`;
     }
 
     function openSettingsModal() {
       const profile = window.FamilySync?.getProfile?.() || { babyName: '' };
       const cfg = window.FamilySync?.getSyncConfig?.() || { dbUrl: '', roomCode: '' };
+      const defaultServer = window.FamilySync?.DEFAULT_SYNC_SERVER || '';
       if (babyNameInput) babyNameInput.value = profile.babyName || '';
-      if (syncDbUrlInput) syncDbUrlInput.value = cfg.dbUrl || '';
+      if (syncDbUrlInput) {
+        syncDbUrlInput.value = cfg.dbUrl && cfg.dbUrl !== defaultServer ? cfg.dbUrl : '';
+      }
       if (syncRoomCodeInput) syncRoomCodeInput.value = cfg.roomCode || '';
+      if (syncAdvancedDetails) syncAdvancedDetails.open = false;
       setSyncFeedback('');
       updateSyncStatusBadge();
       if (settingsModal) settingsModal.classList.add('open');
@@ -1569,15 +1624,33 @@
       });
     }
 
+    if (startOneClickSyncBtn) {
+      startOneClickSyncBtn.addEventListener('click', async () => {
+        if (!window.FamilySync?.startOneClickSync) {
+          setSyncFeedback('Sync module is not loaded yet.');
+          return;
+        }
+        try {
+          const { shareUrl, roomCode } = window.FamilySync.startOneClickSync();
+          if (syncRoomCodeInput) syncRoomCodeInput.value = roomCode;
+          if (syncDbUrlInput) syncDbUrlInput.value = '';
+          updateSyncStatusBadge();
+          const copied = await copyTextToClipboard(shareUrl);
+          if (copied) {
+            setSyncFeedback('✅ Link copied! Text it to your partner', true);
+          } else {
+            setSyncFeedback('Sync started! Tap Copy Partner Sync Link below.', true);
+          }
+        } catch (err) {
+          setSyncFeedback(err && err.message ? err.message : 'Unable to start sync right now.');
+        }
+      });
+    }
+
     if (connectSyncBtn) {
       connectSyncBtn.addEventListener('click', () => {
         const dbUrl = (syncDbUrlInput?.value || '').trim();
         let roomCode = (syncRoomCodeInput?.value || '').trim();
-        if (!dbUrl) {
-          setSyncFeedback('Please enter your Firebase Realtime Database URL.');
-          syncDbUrlInput?.focus();
-          return;
-        }
         if (!roomCode) {
           roomCode = generateRandomRoomCode();
           if (syncRoomCodeInput) syncRoomCodeInput.value = roomCode;
@@ -1586,15 +1659,19 @@
           if (window.FamilySync?.setSyncConfig) {
             window.FamilySync.setSyncConfig({ dbUrl, roomCode });
             const savedCfg = window.FamilySync.getSyncConfig();
-            if (syncDbUrlInput && savedCfg.dbUrl) syncDbUrlInput.value = savedCfg.dbUrl;
+            const defaultServer = window.FamilySync.DEFAULT_SYNC_SERVER || '';
+            if (syncDbUrlInput) {
+              syncDbUrlInput.value = savedCfg.dbUrl && savedCfg.dbUrl !== defaultServer ? savedCfg.dbUrl : '';
+            }
             if (syncRoomCodeInput && savedCfg.roomCode) syncRoomCodeInput.value = savedCfg.roomCode;
+            if (syncAdvancedDetails) syncAdvancedDetails.open = false;
             setSyncFeedback('Sync configured! Connecting...', true);
             updateSyncStatusBadge();
           } else {
             setSyncFeedback('Sync module is not loaded yet.');
           }
         } catch (err) {
-          setSyncFeedback(err && err.message ? err.message : 'Please enter a valid https:// Firebase URL and room code.');
+          setSyncFeedback(err && err.message ? err.message : 'Please enter a valid https:// server URL and room code.');
         }
       });
     }
@@ -1603,7 +1680,7 @@
       copySyncLinkBtn.addEventListener('click', async () => {
         const cfg = window.FamilySync?.getSyncConfig?.() || {};
         if (!cfg.dbUrl || !cfg.roomCode) {
-          setSyncFeedback('Connect & Sync first so we can build your partner link.');
+          setSyncFeedback('Start sync first so we can build your partner link.');
           return;
         }
         const shareUrl = window.FamilySync?.buildShareUrl?.();
@@ -1611,27 +1688,9 @@
           setSyncFeedback('Unable to build partner sync link.');
           return;
         }
-        let copied = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(shareUrl);
-            copied = true;
-          }
-        } catch (e) {}
-        if (!copied) {
-          try {
-            const ta = document.createElement('textarea');
-            ta.value = shareUrl;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            copied = document.execCommand('copy');
-            document.body.removeChild(ta);
-          } catch (e) {}
-        }
+        const copied = await copyTextToClipboard(shareUrl);
         if (copied) {
-          setSyncFeedback('');
+          setSyncFeedback('✅ Link copied! Text it to your partner', true);
           copySyncLinkBtn.textContent = '✅ Copied!';
           setTimeout(() => { copySyncLinkBtn.textContent = '📋 Copy Partner Sync Link'; }, 1800);
         } else {
