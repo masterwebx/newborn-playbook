@@ -2,1220 +2,84 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#38594D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Baby Guide" />
   <title>Welcome Home, Baby — The Calm First-Time Parents' Guide</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #FBF8F3;
-      --surface: #FFFFFF;
-      --surface-warm: #F4EDE2;
-      --surface-sage: #EDF3EF;
-      --surface-blush: #FAF0EC;
-      --surface-amber: #FCF5E6;
-      --surface-red: #FDF2F2;
-      --ink: #23211E;
-      --ink-muted: #58544E;
-      --ink-soft: #878178;
-      --sage: #38594D;
-      --sage-hover: #2C483E;
-      --sage-soft: #DDE8E2;
-      --terracotta: #C26B54;
-      --amber: #A6721E;
-      --red: #B43838;
-      --border: #E9E1D5;
-      --border-soft: #F1EBE1;
-      --shadow-sm: 0 2px 10px rgba(35, 33, 30, 0.04);
-      --shadow-md: 0 10px 30px rgba(35, 33, 30, 0.08);
-      --radius: 20px;
-      --radius-sm: 12px;
-    }
-
-    * { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      margin: 0;
-      padding: 0 0 calc(96px + env(safe-area-inset-bottom, 0px));
-      min-height: 100vh;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    h1, h2, h3, .serif {
-      font-family: 'Fraunces', Georgia, serif;
-      letter-spacing: -0.015em;
-      font-weight: 500;
-    }
-
-    /* Top Minimal Header Bar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(251, 248, 243, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: 1.12rem;
-      font-weight: 600;
-      color: var(--ink);
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .mode-switch {
-      display: inline-flex;
-      background: var(--surface-warm);
-      padding: 4px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      white-space: nowrap;
-    }
-
-    .mode-btn.active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-
-    /* Centered Reading Column */
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-
-    /* Gentle Hero (only shown at top of Guide) */
-    .welcome {
-      padding: 36px 0 24px;
-      text-align: center;
-    }
-
-    .welcome-kicker {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--sage);
-      background: var(--surface-sage);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-    }
-
-    .welcome h1 {
-      margin: 0 0 10px;
-      font-size: clamp(2rem, 4.5vw, 2.8rem);
-      line-height: 1.12;
-      color: var(--ink);
-    }
-
-    .welcome p {
-      margin: 0 auto;
-      max-width: 540px;
-      color: var(--ink-muted);
-      font-size: 1.02rem;
-    }
-
-    /* 6-Chapter Calm Stepper */
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin: 8px 0 28px;
-    }
-
-    .step-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 4px;
-      padding: 12px 6px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
-      font-family: inherit;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .step-btn:hover {
-      border-color: var(--sage);
-      transform: translateY(-1px);
-    }
-
-    .step-btn.active {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(56, 89, 77, 0.22);
-    }
-
-    .step-num {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      opacity: 0.72;
-    }
-
-    .step-name {
-      font-size: 0.84rem;
-      font-weight: 600;
-      line-height: 1.2;
-    }
-
-    /* Chapter Header Card */
-    .chapter-hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px 30px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .chapter-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .chapter-tag {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--sage);
-    }
-
-    .read-time {
-      font-size: 0.8rem;
-      color: var(--ink-soft);
-      font-weight: 500;
-    }
-
-    .chapter-hero h2 {
-      margin: 0 0 10px;
-      font-size: clamp(1.55rem, 3.2vw, 2.05rem);
-      line-height: 1.18;
-    }
-
-    .chapter-hero p {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 1.01rem;
-    }
-
-    .reassurance-note {
-      margin-top: 16px;
-      padding: 12px 16px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-sage);
-      color: var(--sage);
-      font-size: 0.92rem;
-      font-weight: 500;
-    }
-
-    /* Essential Story Cards */
-    .section-heading {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink-soft);
-      margin: 28px 0 12px 4px;
-    }
-
-    .essentials-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .essential-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .essential-card.tint-sage { background: var(--surface-sage); border-color: #D2E0D8; }
-    .essential-card.tint-blush { background: var(--surface-blush); border-color: #EED5CC; }
-    .essential-card.tint-amber { background: var(--surface-amber); border-color: #EEDEB8; }
-
-    .essential-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .essential-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--surface-warm);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      flex-shrink: 0;
-    }
-
-    .essential-card.tint-sage .essential-icon,
-    .essential-card.tint-blush .essential-icon,
-    .essential-card.tint-amber .essential-icon {
-      background: rgba(255, 255, 255, 0.78);
-    }
-
-    .essential-card h3 {
-      margin: 0;
-      font-size: 1.2rem;
-      line-height: 1.25;
-      color: var(--ink);
-    }
-
-    .essential-lead {
-      margin: 0 0 10px;
-      color: var(--ink);
-      font-weight: 500;
-      font-size: 0.96rem;
-    }
-
-    .clean-list {
-      margin: 0;
-      padding-left: 20px;
-      color: var(--ink-muted);
-      font-size: 0.95rem;
-    }
-
-    .clean-list li { margin-bottom: 7px; }
-    .clean-list li:last-child { margin-bottom: 0; }
-    .clean-list strong { color: var(--ink); font-weight: 600; }
-
-    /* Compact Comparison Table */
-    .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.9rem;
-      background: rgba(255, 255, 255, 0.7);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .compare-table th, .compare-table td {
-      text-align: left;
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border-soft);
-      vertical-align: top;
-    }
-
-    .compare-table th {
-      font-weight: 700;
-      color: var(--ink);
-      background: rgba(255, 255, 255, 0.9);
-    }
-
-    .compare-table tr:last-child td { border-bottom: none; }
-
-    /* Team Handoff: Dad vs Mom */
-    .team-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .team-card {
-      border-radius: var(--radius);
-      padding: 20px 22px;
-      border: 1px solid var(--border);
-    }
-
-    .team-dad { background: var(--surface-sage); border-color: #D2E0D8; }
-    .team-mom { background: var(--surface-blush); border-color: #EED5CC; }
-
-    .team-card h3 {
-      margin: 0 0 10px;
-      font-size: 1.12rem;
-    }
-
-    /* Friendly Tight Checklist */
-    .checklist-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px 24px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .checklist-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .checklist-top h3 {
-      margin: 0;
-      font-size: 1.18rem;
-    }
-
-    .check-pill {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--sage);
-      background: var(--surface-sage);
-      padding: 4px 11px;
-      border-radius: 999px;
-    }
-
-    .checklist {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 11px 13px;
-      border-radius: var(--radius-sm);
-      background: var(--bg);
-      border: 1px solid var(--border-soft);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .check-row:hover { border-color: var(--sage); background: #FFFFFF; }
-
-    .check-row input[type="checkbox"] {
-      margin-top: 3px;
-      width: 19px;
-      height: 19px;
-      accent-color: var(--sage);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .check-row.done {
-      background: var(--surface-sage);
-      border-color: #D2E0D8;
-    }
-
-    .check-row.done .check-label {
-      text-decoration: line-through;
-      color: var(--ink-soft);
-    }
-
-    .check-label {
-      font-size: 0.94rem;
-      color: var(--ink);
-    }
-
-    /* Copy Script Box */
-    .script-box {
-      background: #FFFFFF;
-      border: 1px dashed #C7B9A5;
-      border-radius: var(--radius-sm);
-      padding: 13px 15px;
-      font-size: 0.92rem;
-      color: var(--ink);
-      margin-top: 10px;
-      font-style: italic;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      text-decoration: none;
-    }
-
-    .btn:hover { border-color: #CFC3B2; transform: translateY(-1px); }
-
-    .btn-primary {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(56, 89, 77, 0.22);
-    }
-
-    .btn-primary:hover {
-      background: var(--sage-hover);
-      border-color: var(--sage-hover);
-      color: #FFFFFF;
-    }
-
-    .btn-sm {
-      font-size: 0.82rem;
-      padding: 6px 13px;
-      margin-top: 10px;
-    }
-
-    /* Chapter Footer Pager */
-    .chapter-footer {
-      margin-top: 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .pager-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .library-nudge {
-      text-align: center;
-      padding: 14px;
-      border-radius: var(--radius-sm);
-      background: var(--surface-warm);
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-    }
-
-    .library-nudge button {
-      background: none;
-      border: none;
-      color: var(--sage);
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      text-decoration: underline;
-      padding: 0 2px;
-    }
-
-    /* Library View */
-    .library-header {
-      padding: 28px 0 18px;
-    }
-
-    .library-header h1 {
-      margin: 0 0 6px;
-      font-size: clamp(1.65rem, 3.5vw, 2.2rem);
-    }
-
-    .library-header p {
-      margin: 0;
-      color: var(--ink-muted);
-    }
-
-    .search-box {
-      position: relative;
-      margin: 18px 0 14px;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 13px 42px 13px 42px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface);
-      font-family: inherit;
-      font-size: 16px;
-      color: var(--ink);
-      outline: none;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .search-box input:focus {
-      border-color: var(--sage);
-      box-shadow: 0 0 0 3px rgba(56, 89, 77, 0.12);
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--ink-soft);
-      pointer-events: none;
-    }
-
-    .search-clear {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: var(--surface-warm);
-      border: none;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      cursor: pointer;
-      color: var(--ink-muted);
-      display: none;
-    }
-
-    .lib-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .lib-tab {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .lib-tab.active {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #FFFFFF;
-    }
-
-    .lib-count {
-      font-size: 0.84rem;
-      color: var(--ink-soft);
-      margin-bottom: 12px;
-    }
-
-    .lib-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .note-accordion {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .note-accordion.is-ped { border-color: #EBC8BC; }
-
-    .note-accordion summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 15px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-weight: 600;
-      font-size: 0.96rem;
-      color: var(--ink);
-    }
-
-    .note-accordion summary::-webkit-details-marker { display: none; }
-    .note-accordion summary:hover { background: #FDFBF8; }
-
-    .note-summary-left {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .note-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
-    .pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--surface-warm);
-      color: var(--ink-muted);
-    }
-
-    .pill-top { background: #FBF0D5; color: #8F5F10; }
-    .pill-ped { background: #FBE6DF; color: #A64933; }
-    .pill-watched { background: #E3F1EA; color: #265944; }
-    .pill-star { background: #FFF2CC; color: #8A5B10; }
-    .pill-demo { background: #E8EFFA; color: #2A528A; }
-
-    .note-num {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--ink-soft);
-      background: var(--surface-warm);
-      padding: 2px 7px;
-      border-radius: 6px;
-      margin-right: 6px;
-      flex-shrink: 0;
-    }
-
-    .note-title-row {
-      display: flex;
-      align-items: baseline;
-      gap: 2px;
-      flex-wrap: wrap;
-    }
-
-    .note-accordion.is-watched {
-      border-color: #CFE2D7;
-      background: #FCFDFC;
-    }
-
-    .note-accordion.is-highlighted {
-      border-color: var(--sage);
-      box-shadow: 0 0 0 3px rgba(56, 89, 77, 0.18);
-    }
-
-    .note-actions {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mini-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-
-    .mini-btn:hover { border-color: var(--sage); color: var(--ink); }
-    .mini-btn.primary { background: var(--sage); border-color: var(--sage); color: #FFFFFF; }
-    .mini-btn.primary:hover { background: var(--sage-hover); color: #FFFFFF; }
-    .mini-btn.active-watched { background: #E3F1EA; border-color: #B9D8C7; color: #265944; }
-    .mini-btn.active-star { background: #FFF2CC; border-color: #E7CC7A; color: #8A5B10; }
-
-    .watch-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 18px;
-      margin: 14px 0 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .watch-bar-left {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1 1 220px;
-    }
-
-    .watch-bar-text {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .watch-track {
-      width: 100%;
-      max-width: 280px;
-      height: 7px;
-      background: var(--surface-warm);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .watch-fill {
-      height: 100%;
-      background: var(--sage);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .status-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .status-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-warm);
-      color: var(--ink-muted);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .status-pill.active {
-      background: var(--sage);
-      border-color: var(--sage);
-      color: #FFFFFF;
-    }
-
-    .reset-wrap {
-      margin-top: 14px;
-      text-align: center;
-    }
-
-    .reset-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--ink-soft);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .reset-btn:hover {
-      border-color: var(--red);
-      color: var(--red);
-      background: var(--surface-red);
-    }
-
-    .note-body {
-      padding: 0 18px 16px;
-      font-size: 0.93rem;
-      color: var(--ink-muted);
-      border-top: 1px solid var(--border-soft);
-      padding-top: 12px;
-    }
-
-    .note-source {
-      margin-top: 10px;
-      font-size: 0.82rem;
-    }
-
-    .note-source a {
-      color: var(--sage);
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    .note-source a:hover { text-decoration: underline; }
-
-    /* Floating 2 AM Help Button */
-    .fab-2am {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      z-index: 50;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #23211E;
-      color: #FFFFFF;
-      border: none;
-      padding: 13px 20px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 10px 28px rgba(35, 33, 30, 0.28);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .fab-2am:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 34px rgba(35, 33, 30, 0.35);
-    }
-
-    /* 2 AM Help Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(25, 24, 22, 0.58);
-      backdrop-filter: blur(5px);
-      z-index: 100;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: var(--bg);
-      border-radius: 22px;
-      max-width: 640px;
-      width: 100%;
-      max-height: 88vh;
-      overflow-y: auto;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-head h2 {
-      margin: 0;
-      font-size: 1.4rem;
-    }
-
-    .close-btn {
-      background: var(--surface-warm);
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 1.05rem;
-      cursor: pointer;
-      color: var(--ink);
-    }
-
-    .help-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
-    .help-tab {
-      padding: 9px 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .help-tab.active {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #FFFFFF;
-    }
-
-    .help-tab.tab-red.active {
-      background: var(--red);
-      border-color: var(--red);
-    }
-
-    .help-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-    }
-
-    .help-card.card-red {
-      background: var(--surface-red);
-      border-color: #F0C6C6;
-    }
-
-    .help-card h3 {
-      margin: 0 0 10px;
-      font-size: 1.15rem;
-    }
-
-    /* Positions Page */
-    .video-banner {
-      background: linear-gradient(135deg, var(--surface-sage) 0%, #FFFFFF 100%);
-      border: 1px solid #D2E0D8;
-      border-radius: var(--radius);
-      padding: 24px 26px;
-      margin: 24px 0 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .video-banner h1 {
-      margin: 4px 0 6px;
-      font-size: clamp(1.55rem, 3.2vw, 2.05rem);
-      line-height: 1.18;
-    }
-
-    .video-banner p {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 0.95rem;
-      max-width: 500px;
-    }
-
-    .rules-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .rule-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 0.9rem;
-      color: var(--ink-muted);
-    }
-
-    .rule-tile strong {
-      display: block;
-      color: var(--ink);
-      font-size: 0.94rem;
-      margin-bottom: 2px;
-    }
-
-    .pos-card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .pos-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .pill-epi { background: #E7F0EC; color: #2D5245; }
-    .pill-unmed { background: #FBF0D5; color: #8A5B10; }
-    .pill-partner { background: #F6EBF0; color: #7C3D5A; }
-
-    .ts-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--sage);
-      background: var(--surface-sage);
-      padding: 5px 11px;
-      border-radius: 999px;
-      text-decoration: none;
-      white-space: nowrap;
-      border: 1px solid #D2E0D8;
-      transition: all 0.15s ease;
-    }
-
-    .ts-link:hover {
-      background: var(--sage);
-      color: #FFFFFF;
-      border-color: var(--sage);
-    }
-
-    @media (max-width: 680px) {
-      .topbar-inner {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px 14px;
-        gap: 8px;
-      }
-      .brand {
-        justify-content: center;
-        font-size: 1.05rem;
-      }
-      .mode-switch {
-        width: 100%;
-        display: flex;
-      }
-      .mode-btn {
-        flex: 1;
-        text-align: center;
-        padding: 8px 6px;
-        font-size: 0.82rem;
-      }
-      .wrap { padding: 0 14px; }
-      .welcome { padding: 22px 0 16px; }
-      .welcome p { font-size: 0.95rem; }
-      .stepper { grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 20px; }
-      .step-btn { padding: 10px 4px; min-height: 54px; }
-      .step-name { font-size: 0.8rem; }
-      .team-grid { grid-template-columns: 1fr; }
-      .rules-grid { grid-template-columns: 1fr; }
-      .help-tabs { grid-template-columns: repeat(2, 1fr); }
-      .chapter-hero { padding: 20px 18px; }
-      .essential-card, .checklist-card { padding: 18px 16px; }
-      .compare-table { font-size: 0.82rem; }
-      .compare-table th, .compare-table td { padding: 7px 8px; }
-      .video-banner { padding: 20px 18px; }
-      .video-banner .btn-primary,
-      .watch-bar .btn-primary { width: 100%; }
-      .watch-bar { padding: 14px 16px; }
-      .watch-track { max-width: 100%; }
-      .status-pills, .lib-tabs {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding-bottom: 4px;
-        margin-left: -14px;
-        margin-right: -14px;
-        padding-left: 14px;
-        padding-right: 14px;
-      }
-      .status-pills::-webkit-scrollbar,
-      .lib-tabs::-webkit-scrollbar { display: none; }
-      .status-pill, .lib-tab { flex: 0 0 auto; white-space: nowrap; padding: 8px 13px; }
-      .note-accordion summary { padding: 14px 14px; }
-      .note-body { padding: 12px 14px 15px; }
-      .mini-btn { padding: 8px 13px; font-size: 0.84rem; }
-      .check-row { padding: 12px; }
-      .pager-row { flex-wrap: wrap; }
-      .pager-row .btn { flex: 1 1 140px; }
-      .modal { padding: 20px 16px; max-height: 90vh; }
-      .fab-2am {
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-        right: 16px;
-        padding: 12px 18px;
-        font-size: 0.9rem;
-      }
-    }
-
-    .disclaimer {
-      margin-top: 32px;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--ink-soft);
-    }
-
-    @media (max-width: 680px) {
-      .modal-head h2 { font-size: 1.25rem; }
-    }
-
-    @media print {
-      .topbar, .stepper, .fab-2am, .chapter-footer { display: none !important; }
-      body { background: #FFF; padding: 0; }
-    }
-  </style>
+  <link rel="stylesheet" href="app.css" />
 </head>
 <body>
 
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand" id="brandHome">👶 Welcome Home, Baby</div>
-      <div class="mode-switch" role="tablist" aria-label="View mode">
-        <button class="mode-btn active" id="modeGuide" role="tab" aria-selected="true">📖 Guide</button>
-        <button class="mode-btn" id="modePositions" role="tab" aria-selected="false">🌿 Positions</button>
-        <button class="mode-btn" id="modeLibrary" role="tab" aria-selected="false">🔍 143 Notes</button>
+      <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
+      <div class="topbar-actions">
+        <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Install App</button>
+        <button class="help-header-btn" id="open2am" type="button">🌙 2 AM</button>
       </div>
     </div>
   </header>
 
+  <div class="update-banner" id="swUpdateBanner" role="status" hidden>
+    <span>✨ App updated — tap to refresh</span>
+    <button type="button" id="swReloadBtn">Refresh</button>
+  </div>
+
+  <div class="ios-install-tip" id="iosInstallTip" role="status" hidden>
+    <span>📲 Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to install</span>
+    <button type="button" id="dismissIosTip" aria-label="Dismiss">✕</button>
+  </div>
+
   <main class="wrap" id="appRoot"></main>
 
-  <button class="fab-2am" id="open2am">🌙 2 AM Help</button>
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="bottom-nav-inner" role="tablist">
+      <button class="nav-tab" id="navTrack" data-mode="track" role="tab" aria-selected="false" type="button">
+        <span class="nav-tab-icon" aria-hidden="true">🍼</span>
+        <span class="nav-tab-label">Track</span>
+      </button>
+      <button class="nav-tab active" id="navGuide" data-mode="guide" role="tab" aria-selected="true" type="button">
+        <span class="nav-tab-icon" aria-hidden="true">📖</span>
+        <span class="nav-tab-label">Guide</span>
+      </button>
+      <button class="nav-tab" id="navPositions" data-mode="positions" role="tab" aria-selected="false" type="button">
+        <span class="nav-tab-icon" aria-hidden="true">🌿</span>
+        <span class="nav-tab-label">Positions</span>
+      </button>
+      <button class="nav-tab" id="navLibrary" data-mode="library" role="tab" aria-selected="false" type="button">
+        <span class="nav-tab-icon" aria-hidden="true">🔍</span>
+        <span class="nav-tab-label">Notes</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- 2 AM Quick Help Modal -->
   <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="helpTitle">🌙 2 AM Quick Help</h2>
-        <button class="close-btn" id="close2am" aria-label="Close">✕</button>
+        <button class="close-btn" id="close2am" type="button" aria-label="Close">✕</button>
       </div>
       <div class="help-tabs" id="helpTabs">
-        <button class="help-tab tab-red active" data-help="call">🚨 When to Call</button>
-        <button class="help-tab" data-help="crying">😭 Crying Baby</button>
-        <button class="help-tab" data-help="sleep">🌙 Safe Sleep</button>
-        <button class="help-tab" data-help="water">💧 Water Broke?</button>
+        <button class="help-tab tab-red active" data-help="call" type="button">🚨 When to Call</button>
+        <button class="help-tab" data-help="crying" type="button">😭 Crying Baby</button>
+        <button class="help-tab" data-help="sleep" type="button">🌙 Safe Sleep</button>
+        <button class="help-tab" data-help="water" type="button">💧 Water Broke?</button>
       </div>
       <div id="helpBody"></div>
     </div>
   </div>
 
   <script src="tips-data.js"></script>
+  <script src="tracker.js"></script>
   <script>
     const CHAPTERS = [
       {
@@ -1308,7 +172,7 @@
               '<strong>Every hour:</strong> sip water and take a bathroom trip—an empty bladder gives baby more room to move down.',
               '<strong>Switch it up:</strong> firm low-back counter-pressure, squeezing a comb in her palm, slow dancing/hip sways, a warm heat pack, or leaning forward over the bed.',
               '<strong>Breathing:</strong> slow deep breaths in, long low exhales out (a relaxed jaw helps relax the pelvic floor).',
-              '<strong>Pushing positions:</strong> even with an epidural, you don’t have to stay flat on your back—try side-lying, tug-of-war, supported squat, or all-fours over the bed. <button class="inline-link" id="goPositionsFromLabor" style="background:none;border:none;color:var(--sage);font-weight:700;font-family:inherit;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0">See all 7 hospital pushing positions + video →</button>'
+              '<strong>Pushing positions:</strong> even with an epidural, you don’t have to stay flat on your back—try side-lying, tug-of-war, supported squat, or all-fours over the bed. <button class="inline-link" id="goPositionsFromLabor" type="button" style="background:none;border:none;color:var(--sage);font-weight:700;font-family:inherit;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0">See all 7 hospital pushing positions + video →</button>'
             ]
           },
           {
@@ -1660,6 +524,11 @@
     };
 
     const STORAGE_KEY = 'newborn_playbook_checklist_v2';
+    const WATCHED_KEY = 'newborn_playbook_watched_v1';
+    const STARRED_KEY = 'newborn_playbook_starred_v1';
+    const TAB_KEY = 'newborn_playbook_tab_v1';
+    const IOS_TIP_DISMISSED_KEY = 'newborn_playbook_ios_tip_v1';
+
     let checked = {};
     try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { checked = {}; }
 
@@ -1785,9 +654,6 @@
       }
     ];
 
-    const WATCHED_KEY = 'newborn_playbook_watched_v1';
-    const STARRED_KEY = 'newborn_playbook_starred_v1';
-
     const PHYSICAL_DEMO_TITLES = new Set([
       "Help through contractions",
       "Breathing through labor",
@@ -1819,7 +685,13 @@
     try { watched = JSON.parse(localStorage.getItem(WATCHED_KEY) || '{}'); } catch (e) { watched = {}; }
     try { starred = JSON.parse(localStorage.getItem(STARRED_KEY) || '{}'); } catch (e) { starred = {}; }
 
-    let currentMode = 'guide'; // 'guide' | 'positions' | 'library'
+    const VALID_MODES = new Set(['track', 'guide', 'positions', 'library']);
+    let currentMode = 'guide';
+    try {
+      const savedTab = localStorage.getItem(TAB_KEY);
+      if (savedTab && VALID_MODES.has(savedTab)) currentMode = savedTab;
+    } catch (e) {}
+
     let activeChapter = 'ready';
     let posFilter = 'all';
     let libFilter = 'all';
@@ -1841,7 +713,7 @@
     }
 
     function resetAllProgress() {
-      const ok = window.confirm('Reset all saved checklists, watched videos, and starred notes?\n\n(Great for a fresh start or baby #2!)');
+      const ok = window.confirm('Reset all saved checklists, watched videos, starred notes, and feed & diaper tracker logs?\n\n(Great for a fresh start or baby #2!)');
       if (!ok) return;
       checked = {};
       watched = {};
@@ -1851,6 +723,9 @@
         localStorage.removeItem(WATCHED_KEY);
         localStorage.removeItem(STARRED_KEY);
       } catch (e) {}
+      if (window.BabyTracker && typeof window.BabyTracker.resetAll === 'function') {
+        window.BabyTracker.resetAll();
+      }
       render();
     }
 
@@ -1858,17 +733,36 @@
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function syncBottomNav() {
+      document.querySelectorAll('.bottom-nav [data-mode]').forEach(btn => {
+        const isActive = btn.dataset.mode === currentMode;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      });
+    }
+
     function setMode(mode, filterBucket) {
+      if (!VALID_MODES.has(mode)) mode = 'guide';
       currentMode = mode;
       if (filterBucket) libFilter = filterBucket;
-      document.getElementById('modeGuide').classList.toggle('active', mode === 'guide');
-      document.getElementById('modePositions').classList.toggle('active', mode === 'positions');
-      document.getElementById('modeLibrary').classList.toggle('active', mode === 'library');
-      document.getElementById('modeGuide').setAttribute('aria-selected', mode === 'guide');
-      document.getElementById('modePositions').setAttribute('aria-selected', mode === 'positions');
-      document.getElementById('modeLibrary').setAttribute('aria-selected', mode === 'library');
+      try { localStorage.setItem(TAB_KEY, currentMode); } catch (e) {}
+      syncBottomNav();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderTrack() {
+      const root = document.getElementById('appRoot');
+      if (window.BabyTracker && typeof window.BabyTracker.render === 'function') {
+        window.BabyTracker.render(root);
+      } else {
+        root.innerHTML = `
+          <section class="chapter-hero" style="margin-top:20px;text-align:center">
+            <h2>🍼 Feed &amp; Diaper Tracker</h2>
+            <p>Tracker module is loading—please refresh if this persists.</p>
+          </section>
+        `;
+      }
     }
 
     function renderGuide() {
@@ -1882,7 +776,7 @@
       const stepperHtml = `
         <nav class="stepper" aria-label="Chapters">
           ${CHAPTERS.map(c => `
-            <button class="step-btn ${c.id === ch.id ? 'active' : ''}" data-chapter="${c.id}">
+            <button class="step-btn ${c.id === ch.id ? 'active' : ''}" data-chapter="${c.id}" type="button">
               <span class="step-num">${c.shortNum}</span>
               <span class="step-name">${c.shortName}</span>
             </button>
@@ -1906,7 +800,7 @@
           ` : ''}
           ${e.script ? `
             <div class="script-box" id="copyScriptText">${e.script}</div>
-            <button class="btn btn-sm" id="copyScriptBtn">📋 Copy message</button>
+            <button class="btn btn-sm" id="copyScriptBtn" type="button">📋 Copy message</button>
           ` : ''}
         </article>
       `).join('');
@@ -1963,18 +857,18 @@
 
         <div class="chapter-footer">
           <div class="pager-row">
-            ${prev ? `<button class="btn" data-chapter="${prev.id}">← ${prev.shortName}</button>` : '<span></span>'}
-            ${next ? `<button class="btn btn-primary" data-chapter="${next.id}">Next: ${next.shortName} →</button>` : `<button class="btn btn-primary" id="goLibraryEnd">Explore All 143 Notes →</button>`}
+            ${prev ? `<button class="btn" data-chapter="${prev.id}" type="button">← ${prev.shortName}</button>` : '<span></span>'}
+            ${next ? `<button class="btn btn-primary" data-chapter="${next.id}" type="button">Next: ${next.shortName} →</button>` : `<button class="btn btn-primary" id="goLibraryEnd" type="button">Explore All 143 Notes →</button>`}
           </div>
           <div class="library-nudge">
             Want to dig deeper or check a specific question?
-            <button id="openStageNotes">Browse ${relatedCount} related notes</button> or
-            <button id="openPedNotes">check the 22 Pediatrician/OB topics</button>.
+            <button id="openStageNotes" type="button">Browse ${relatedCount} related notes</button> or
+            <button id="openPedNotes" type="button">check the 22 Pediatrician/OB topics</button>.
           </div>
         </div>
 
         <div class="reset-wrap">
-          <button class="reset-btn" id="resetGuideBtn">🔄 Reset All Progress (for next baby!)</button>
+          <button class="reset-btn" id="resetGuideBtn" type="button">🔄 Reset All Progress (for next baby!)</button>
         </div>
         <p class="disclaimer">General informational guide for new parents. Always check with your OB, midwife, or pediatrician for medical advice.</p>
       `;
@@ -2094,22 +988,22 @@
               const upcoming = list.find(t => !watched[t.id] && t.firstSource) || allTips.find(t => !watched[t.id] && t.firstSource);
               return upcoming
                 ? `<a class="btn btn-primary" id="nextUnwatchedBtn" data-next-id="${upcoming.id}" href="${escapeHtml(upcoming.firstSource)}" target="_blank" rel="noopener" style="padding:10px 18px;font-size:0.86rem">▶ Watch Next (#${upcoming.id}) ↗</a>`
-                : `<button class="btn" id="nextUnwatchedBtn" disabled style="padding:10px 18px;font-size:0.86rem">🎉 All Videos Watched!</button>`;
+                : `<button class="btn" id="nextUnwatchedBtn" disabled type="button" style="padding:10px 18px;font-size:0.86rem">🎉 All Videos Watched!</button>`;
             })()}
           </div>
 
           <div class="search-box">
             <span class="search-icon">🔍</span>
             <input type="text" id="libSearchInput" value="${escapeHtml(libQuery)}" placeholder="Search by keyword or #number (e.g. #42, swaddle, colostrum, fever...)" />
-            <button class="search-clear" id="libSearchClear" style="display:${libQuery ? 'block' : 'none'}" aria-label="Clear">✕</button>
+            <button class="search-clear" id="libSearchClear" type="button" style="display:${libQuery ? 'block' : 'none'}" aria-label="Clear">✕</button>
           </div>
 
           <div class="status-pills">
-            ${statusFilters.map(s => `<button class="status-pill ${s.id === libStatus ? 'active' : ''}" data-status="${s.id}">${s.label}</button>`).join('')}
+            ${statusFilters.map(s => `<button class="status-pill ${s.id === libStatus ? 'active' : ''}" data-status="${s.id}" type="button">${s.label}</button>`).join('')}
           </div>
 
           <div class="lib-tabs">
-            ${filters.map(f => `<button class="lib-tab ${f.id === libFilter ? 'active' : ''}" data-lib="${f.id}">${f.label}</button>`).join('')}
+            ${filters.map(f => `<button class="lib-tab ${f.id === libFilter ? 'active' : ''}" data-lib="${f.id}" type="button">${f.label}</button>`).join('')}
           </div>
         </section>
 
@@ -2144,8 +1038,8 @@
                 <div>${escapeHtml(t.details)}</div>
                 <div class="note-actions">
                   ${t.firstSource ? `<a class="mini-btn primary" data-video-click="${t.id}" href="${escapeHtml(t.firstSource)}" target="_blank" rel="noopener">▶ Watch video clip ↗</a>` : ''}
-                  <button class="mini-btn ${isWatched ? 'active-watched' : ''}" data-toggle-watched="${t.id}">${isWatched ? '✅ Watched' : 'Mark watched'}</button>
-                  <button class="mini-btn ${isStarred ? 'active-star' : ''}" data-toggle-star="${t.id}">${isStarred ? '⭐ Starred' : '☆ Star'}</button>
+                  <button class="mini-btn ${isWatched ? 'active-watched' : ''}" data-toggle-watched="${t.id}" type="button">${isWatched ? '✅ Watched' : 'Mark watched'}</button>
+                  <button class="mini-btn ${isStarred ? 'active-star' : ''}" data-toggle-star="${t.id}" type="button">${isStarred ? '⭐ Starred' : '☆ Star'}</button>
                 </div>
               </div>
             </details>
@@ -2154,8 +1048,8 @@
         </div>
 
         <div style="margin-top:26px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
-          <button class="btn btn-primary" id="backToGuide">← Back to the 6-Chapter Guide</button>
-          <button class="reset-btn" id="resetLibBtn" style="padding:10px 16px;font-size:0.85rem">🔄 Reset All Progress</button>
+          <button class="btn btn-primary" id="backToGuide" type="button">← Back to the 6-Chapter Guide</button>
+          <button class="reset-btn" id="resetLibBtn" type="button" style="padding:10px 16px;font-size:0.85rem">🔄 Reset All Progress</button>
         </div>
         <p class="disclaimer">General informational guide for new parents. Always check with your OB, midwife, or pediatrician for medical advice.</p>
       `;
@@ -2267,7 +1161,7 @@
         </div>
 
         <div class="lib-tabs">
-          ${filters.map(f => `<button class="lib-tab ${f.id === posFilter ? 'active' : ''}" data-pos="${f.id}">${f.label}</button>`).join('')}
+          ${filters.map(f => `<button class="lib-tab ${f.id === posFilter ? 'active' : ''}" data-pos="${f.id}" type="button">${f.label}</button>`).join('')}
         </div>
 
         <div class="essentials-stack">
@@ -2290,7 +1184,7 @@
         </div>
 
         <div style="margin-top:26px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
-          <button class="btn" id="backToLabor">← Back to Labor Day Chapter</button>
+          <button class="btn" id="backToLabor" type="button">← Back to Labor Day Chapter</button>
           <a class="btn btn-primary" href="${VIDEO_URL}" target="_blank" rel="noopener">▶ Open Full Video on YouTube ↗</a>
         </div>
         <p class="disclaimer">Adapted from “How to Push in a Hospital Bed” by Sarah Lavonne (Bundle Birth). For educational purposes only—always check with your OB, midwife, or L&amp;D nurse.</p>
@@ -2306,16 +1200,20 @@
     }
 
     function render() {
-      if (currentMode === 'guide') renderGuide();
+      if (currentMode === 'track') renderTrack();
+      else if (currentMode === 'guide') renderGuide();
       else if (currentMode === 'positions') renderPositions();
       else renderLibrary();
     }
 
-    // Top bar wiring
-    document.getElementById('modeGuide').addEventListener('click', () => setMode('guide'));
-    document.getElementById('modePositions').addEventListener('click', () => setMode('positions'));
-    document.getElementById('modeLibrary').addEventListener('click', () => setMode('library'));
-    document.getElementById('brandHome').addEventListener('click', () => { activeChapter = 'ready'; setMode('guide'); });
+    // Bottom nav & brand wiring
+    document.querySelectorAll('.bottom-nav [data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+    document.getElementById('brandHome').addEventListener('click', () => {
+      activeChapter = 'ready';
+      setMode('guide');
+    });
 
     // 2 AM Help Modal wiring
     const helpModal = document.getElementById('helpModal');
@@ -2340,6 +1238,100 @@
       btn.addEventListener('click', () => { activeHelp = btn.dataset.help; renderHelp(); });
     });
 
+    // 1-Tap PWA Install (Android Chrome beforeinstallprompt + iOS Safari tooltip)
+    const installBtn = document.getElementById('installAppBtn');
+    const iosInstallTip = document.getElementById('iosInstallTip');
+    const dismissIosTip = document.getElementById('dismissIosTip');
+    let deferredPrompt = null;
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIosSafari = /iphone|ipad|ipod/i.test(navigator.userAgent) && /safari/i.test(navigator.userAgent) && !/crios|fxios|edgios/i.test(navigator.userAgent);
+
+    if (isIosSafari && !isStandalone) {
+      installBtn.hidden = false;
+      try {
+        if (!localStorage.getItem(IOS_TIP_DISMISSED_KEY)) {
+          iosInstallTip.hidden = false;
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.hidden = false;
+      iosInstallTip.hidden = true;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try {
+          const choice = await deferredPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            installBtn.hidden = true;
+          }
+        } catch (e) {}
+        deferredPrompt = null;
+      } else if (isIosSafari && !isStandalone) {
+        iosInstallTip.hidden = !iosInstallTip.hidden;
+      }
+    });
+
+    dismissIosTip.addEventListener('click', () => {
+      iosInstallTip.hidden = true;
+      try { localStorage.setItem(IOS_TIP_DISMISSED_KEY, '1'); } catch (e) {}
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.hidden = true;
+      iosInstallTip.hidden = true;
+    });
+
+    // Service Worker registration + update banner
+    const swUpdateBanner = document.getElementById('swUpdateBanner');
+    const swReloadBtn = document.getElementById('swReloadBtn');
+
+    function showUpdateBanner() {
+      swUpdateBanner.hidden = false;
+    }
+
+    swUpdateBanner.addEventListener('click', () => window.location.reload());
+    swReloadBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      window.location.reload();
+    });
+
+    if ('serviceWorker' in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      let updateShown = false;
+
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !updateShown) {
+          updateShown = true;
+          showUpdateBanner();
+        }
+      });
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'activated' && hadController && !updateShown) {
+                updateShown = true;
+                showUpdateBanner();
+              }
+            });
+          });
+          reg.update().catch(() => {});
+        }).catch(() => {});
+      });
+    }
+
+    syncBottomNav();
     render();
   </script>
 </body>

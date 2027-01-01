@@ -1,0 +1,24 @@
+{
+  "name": "Welcome Home, Baby",
+  "short_name": "Baby Guide",
+  "description": "A calm, mobile-first guide and feed & diaper tracker for first-time parents.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#38594D",
+  "background_color": "#FBF8F3",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
