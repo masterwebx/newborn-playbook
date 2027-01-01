@@ -1,10 +1,11 @@
-const CACHE_NAME = 'baby-guide-v2.2.0';
+const CACHE_NAME = 'baby-guide-v2.3.0';
 
 const PRECACHE_URLS = [
   './',
   './index.html',
   './app.css',
   './tips-data.js',
+  './sync.js',
   './tracker.js',
   './manifest.json',
   './icons/icon-192.png',
@@ -40,6 +41,16 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Never intercept live EventSource (SSE) streams or Firebase Realtime Database requests
+  const acceptHeader = request.headers.get('accept') || '';
+  if (
+    acceptHeader.includes('text/event-stream') ||
+    url.hostname.endsWith('.firebaseio.com') ||
+    url.hostname.endsWith('.firebasedatabase.app')
+  ) {
+    return;
+  }
 
   // Same-origin app shell & data: network-first with cache fallback
   // so GitHub Pages updates appear immediately on reload while still working 100% offline.

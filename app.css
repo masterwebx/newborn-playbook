@@ -282,6 +282,36 @@ summary:focus-visible {
   transform: scale(0.97);
 }
 
+/* Compact Settings Gear Button in Top Header */
+.settings-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.settings-header-btn:hover {
+  background: var(--surface-warm);
+  border-color: var(--sage);
+}
+
+.settings-header-btn:active {
+  transform: scale(0.96);
+}
+
 /* Subtle iOS Install Tooltip & SW Update Banner */
 .ios-install-tip,
 .update-banner {
@@ -1456,6 +1486,259 @@ summary:focus-visible {
   min-width: 120px;
 }
 
+/* Settings & Family Sync Modal */
+.settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.settings-card h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.settings-desc {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.settings-field label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.settings-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  font-family: inherit;
+}
+
+.settings-field input:focus {
+  border-color: var(--sage);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(56, 89, 77, 0.12);
+  outline: none;
+}
+
+.settings-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.settings-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.settings-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-warm);
+  color: var(--ink);
+  font-size: 1.05rem;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.settings-icon-btn:hover {
+  background: var(--surface-sage);
+  border-color: var(--sage);
+}
+
+.settings-icon-btn:active {
+  transform: scale(0.96);
+}
+
+.sync-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-warm);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.sync-status-pill.is-connected {
+  background: var(--surface-sage);
+  border-color: #C8DAD0;
+  color: var(--sage);
+}
+
+.sync-status-pill.is-error {
+  background: var(--surface-red);
+  border-color: #F0C6C6;
+  color: var(--red);
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.settings-actions .btn {
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 0.86rem;
+}
+
+.settings-danger-btn {
+  border-color: #EBC5C5;
+  background: var(--surface-red);
+  color: var(--red);
+}
+
+.settings-danger-btn:hover {
+  background: #FAE2E2;
+  border-color: var(--red);
+}
+
+.settings-feedback {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+.settings-feedback.is-ok {
+  color: var(--sage);
+}
+
+.settings-feedback[hidden],
+.settings-actions [hidden] {
+  display: none !important;
+}
+
+.settings-details {
+  margin-top: 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.settings-details summary {
+  padding: 11px 13px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--sage);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.settings-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-details summary::after {
+  content: '▾';
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.settings-details[open] summary::after {
+  content: '▴';
+}
+
+.settings-steps {
+  margin: 0;
+  padding: 0 16px 14px 32px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  line-height: 1.55;
+}
+
+.settings-steps li {
+  margin-bottom: 6px;
+}
+
+.settings-steps li:last-child {
+  margin-bottom: 0;
+}
+
+.settings-steps code {
+  font-size: 0.8rem;
+  background: var(--surface-warm);
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+
+.app-toast {
+  position: fixed;
+  bottom: calc(var(--nav-height) + 14px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  background: var(--sage);
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(35, 33, 30, 0.22);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.app-toast[hidden] {
+  display: none !important;
+}
+
 /* ==========================================================================
    Positions Page
    ========================================================================== */
@@ -1872,6 +2155,13 @@ summary:focus-visible {
     min-height: 40px;
     padding: 7px 11px;
     font-size: 0.8rem;
+  }
+
+  .settings-header-btn {
+    width: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    font-size: 0.95rem;
   }
 
   .ios-install-tip,

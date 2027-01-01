@@ -46,6 +46,8 @@
   let tickTimer = null;
   let pinNotifTimer = null;
   let toastTimer = null;
+  let isApplyingRemoteSync = false;
+  let syncListenersBound = false;
   let openCustomInterval = false;
   let showPreFeedDetails = false;
   let showEarlierFeedModal = false;
@@ -86,6 +88,15 @@
     };
   }
 
+  // ---------- Profile Helper ----------
+  function getBabyName() {
+    try {
+      return (window.FamilySync?.getProfile?.()?.babyName || '').trim();
+    } catch (_) {
+      return '';
+    }
+  }
+
   // ---------- Storage Helpers ----------
   function loadLogs() {
     try {
@@ -101,12 +112,21 @@
     }
   }
 
-  function saveLogs(logs) {
+  function saveLogs(logs, deletedId) {
     const sorted = logs.slice().sort((a, b) => b.ts - a.ts);
     try {
       localStorage.setItem(LOGS_KEY, JSON.stringify(sorted));
     } catch (_) {
       // Ignore storage quota / private mode errors gracefully
+    }
+    if (!isApplyingRemoteSync) {
+      try {
+        window.FamilySync?.pushState?.({
+          trackerLogs: sorted,
+          trackerSettings: loadSettings(),
+          deletedId: deletedId
+        });
+      } catch (_) {}
     }
     return sorted;
   }
@@ -137,6 +157,14 @@
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     } catch (_) {
       // Ignore storage errors
+    }
+    if (!isApplyingRemoteSync) {
+      try {
+        window.FamilySync?.pushState?.({
+          trackerLogs: loadLogs(),
+          trackerSettings: loadSettings()
+        });
+      } catch (_) {}
     }
   }
 
@@ -372,12 +400,14 @@
 
   function triggerFeedDueAlert(lastFeed, settings) {
     playGentleChime();
+    const babyName = getBabyName();
     alertBannerText =
-      'Time for baby\'s next feed (due ' +
+      (babyName ? `Time for ${babyName}'s next feed` : "Time for baby's next feed") +
+      ' (due ' +
       formatTime(lastFeed.ts + settings.intervalMinutes * 60000) +
       ').';
 
-    showNotificationSafe('🍼 Next Baby Feed', {
+    showNotificationSafe(babyName ? `🍼 ${babyName}'s Next Feed` : '🍼 Next Baby Feed', {
       body: 'It has been ' + formatIntervalLabel(settings.intervalMinutes) + ' since the last feed.',
       tag: 'baby-feed-timer',
       silent: false,
@@ -398,9 +428,11 @@
       return;
     }
 
+    const babyName = getBabyName();
     const now = Date.now();
     const nextFeedTs = lastFeed.ts + settings.intervalMinutes * 60 * 1000;
     const remainingMs = nextFeedTs - now;
+    const nextTimeText = formatTime(nextFeedTs);
 
     if (remainingMs <= 0) {
       if (settings.lastAlertedFeedId !== lastFeed.id) {
@@ -411,8 +443,12 @@
         const overText = formatDurationShort(-remainingMs, false);
         const title =
           overText === 'just now'
-            ? '🍼 Feed due now (' + formatTime(nextFeedTs) + ')'
-            : '🍼 Feed overdue by ' + overText + ' (due ' + formatTime(nextFeedTs) + ')';
+            ? (babyName
+                ? `🍼 ${babyName}'s feed due now (${nextTimeText})`
+                : `🍼 Feed due now (${nextTimeText})`)
+            : (babyName
+                ? `🍼 ${babyName}'s feed overdue by ${overText} (due ${nextTimeText})`
+                : `🍼 Feed overdue by ${overText} (due ${nextTimeText})`);
         showNotificationSafe(title, {
           body: 'Last fed at ' + formatTime(lastFeed.ts) + ' · Every ' + formatIntervalLabel(settings.intervalMinutes),
           tag: 'baby-feed-timer',
@@ -425,7 +461,9 @@
     }
 
     const inText = formatDurationShort(remainingMs, false);
-    const title = '🍼 Next feed at ' + formatTime(nextFeedTs) + ' (in ' + inText + ')';
+    const title = babyName
+      ? `🍼 ${babyName}'s next feed at ${nextTimeText} (in ${inText})`
+      : `🍼 Next feed at ${nextTimeText} (in ${inText})`;
     showNotificationSafe(title, {
       body: 'Last fed at ' + formatTime(lastFeed.ts) + ' · Every ' + formatIntervalLabel(settings.intervalMinutes),
       tag: 'baby-feed-timer',
@@ -541,7 +579,8 @@
     const lastFeed = getLastFeed(logs);
     const lines = [];
 
-    lines.push('BABY FEED & DIAPER SUMMARY');
+    const babyName = getBabyName();
+    lines.push(babyName ? `${babyName} — Pediatrician Summary` : 'Baby — Pediatrician Summary');
     lines.push('Generated: ' + new Date(now).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
     lines.push('');
     lines.push('LAST 24 HOURS:');
@@ -1523,11 +1562,13 @@
     let timerSeconds = settings.intervalMinutes * 60;
     let nextFeedTs = now + timerSeconds * 1000;
 
+    const babyName = getBabyName();
+
     if (!lastFeed) {
       heroEl.classList.add('is-empty');
-      eyebrowEl.textContent = 'Feed Tracker';
+      eyebrowEl.textContent = babyName ? `${babyName}'s Next Feed` : 'Next Feed';
       lastFedEl.textContent = 'No feeds logged yet';
-      countdownEl.textContent = 'Tap below when baby eats';
+      countdownEl.textContent = babyName ? `Tap below when ${babyName} eats` : 'Tap below when baby eats';
       if (badgeEl) badgeEl.style.display = 'none';
     } else {
       if (badgeEl) badgeEl.style.display = 'inline-flex';
@@ -1545,7 +1586,7 @@
 
       if (remainingMs <= 0) {
         heroEl.classList.add('is-overdue');
-        eyebrowEl.textContent = 'Feed Overdue';
+        eyebrowEl.textContent = babyName ? `${babyName}'s Feed Overdue` : 'Feed Overdue';
         countdownEl.textContent =
           'Overdue by ' + formatHms(-remainingMs) + ' · was due ' + formatTime(nextFeedTs);
         timerSeconds = settings.intervalMinutes * 60;
@@ -1563,12 +1604,12 @@
         }
       } else if (remainingMs <= 15 * 60 * 1000) {
         heroEl.classList.add('is-due-soon');
-        eyebrowEl.textContent = 'Next Feed Soon';
+        eyebrowEl.textContent = babyName ? `${babyName}'s Next Feed Soon` : 'Next Feed Soon';
         countdownEl.textContent =
           formatHms(remainingMs) + ' left · next at ' + formatTime(nextFeedTs);
         timerSeconds = Math.max(60, Math.round(remainingMs / 1000));
       } else {
-        eyebrowEl.textContent = 'Next Feed Countdown';
+        eyebrowEl.textContent = babyName ? `${babyName}'s Next Feed` : 'Next Feed';
         countdownEl.textContent =
           formatHms(remainingMs) + ' left · next at ' + formatTime(nextFeedTs);
         timerSeconds = Math.max(60, Math.round(remainingMs / 1000));
@@ -1598,10 +1639,12 @@
   function logFeedNow() {
     vibrateLight();
     const logs = loadLogs();
+    const now = Date.now();
     const entry = {
       id: genId(),
       type: 'feed',
-      ts: Date.now(),
+      ts: now,
+      updatedAt: now,
       method: feedDraft.method || '',
       side: feedDraft.method === 'breast' ? feedDraft.side || '' : '',
       oz: feedDraft.method === 'bottle' ? feedDraft.oz : null,
@@ -1632,7 +1675,7 @@
     const logs = loadLogs();
     const item = logs.find((l) => l.id === recentFeedId);
     if (!item) return;
-    Object.assign(item, patch);
+    Object.assign(item, patch, { updatedAt: Date.now() });
     saveLogs(logs);
     renderTracker();
   }
@@ -1640,10 +1683,12 @@
   function logDiaper(kind) {
     vibrateLight();
     const logs = loadLogs();
+    const now = Date.now();
     const entry = {
       id: genId(),
       type: kind, // 'wet' | 'poop' | 'both'
-      ts: Date.now(),
+      ts: now,
+      updatedAt: now,
       poopColor: '',
       note: ''
     };
@@ -1669,6 +1714,7 @@
     const item = logs.find((l) => l.id === recentPoopId);
     if (!item) return;
     item.poopColor = item.poopColor === color ? '' : color;
+    item.updatedAt = Date.now();
     saveLogs(logs);
     renderTracker();
     showToast(item.poopColor ? 'Tagged: ' + item.poopColor : 'Tag cleared');
@@ -1768,7 +1814,7 @@
 
   function deleteEntry(id) {
     const logs = loadLogs().filter((l) => l.id !== id);
-    saveLogs(logs);
+    saveLogs(logs, id);
     if (recentFeedId === id) recentFeedId = null;
     if (recentPoopId === id) recentPoopId = null;
     if (editingEntryId === id) editingEntryId = null;
@@ -2195,6 +2241,7 @@
     }
 
     const android = isAndroidDevice();
+    const babyName = getBabyName();
 
     activeContainer.innerHTML = `
       <div class="bt-wrap">
@@ -2212,7 +2259,7 @@
 
           <div class="bt-hero-top">
             <div>
-              <div class="bt-eyebrow" id="bt-hero-eyebrow">Next Feed Countdown</div>
+              <div class="bt-eyebrow" id="bt-hero-eyebrow">${babyName ? escapeHtml(babyName) + "'s Next Feed" : 'Next Feed'}</div>
               <div class="bt-last-fed" id="bt-last-fed-text">Loading…</div>
             </div>
             <span class="bt-active-badge" id="bt-timer-active-badge" style="display:none;">
@@ -2935,6 +2982,7 @@
         if (noteInput) {
           entry.note = noteInput.value.trim();
         }
+        entry.updatedAt = Date.now();
         saveLogs(logs);
       }
       editingEntryId = null;
@@ -2989,6 +3037,7 @@
       id: genId(),
       type: 'feed',
       ts: parsedTs,
+      updatedAt: now,
       method: earlierFeedDraft.method || '',
       side: earlierFeedDraft.method === 'breast' ? earlierFeedDraft.side || '' : '',
       oz: earlierFeedDraft.method === 'bottle' ? earlierFeedDraft.oz : null,
@@ -3035,6 +3084,7 @@
     }
     if (noteInput) entry.note = noteInput.value;
     fn(entry);
+    entry.updatedAt = Date.now();
     saveLogs(logs);
     renderTracker();
   }
@@ -3068,6 +3118,7 @@
       const item = logs.find((l) => l.id === recentFeedId);
       if (item) {
         item.note = target.value;
+        item.updatedAt = Date.now();
         saveLogs(logs);
       }
     } else if (scope === 'pre') {
@@ -3124,6 +3175,29 @@
       startTick();
     }
   }
+
+  function handleExternalSyncOrProfileChange() {
+    isApplyingRemoteSync = true;
+    try {
+      updatePinnedNotification();
+      ensurePinNotifTimer();
+      if (activeContainer && document.body.contains(activeContainer)) {
+        renderTracker();
+      }
+    } finally {
+      isApplyingRemoteSync = false;
+    }
+  }
+
+  function bindSyncListenersOnce() {
+    if (syncListenersBound) return;
+    syncListenersBound = true;
+    window.addEventListener('newborn-sync-updated', handleExternalSyncOrProfileChange);
+    window.addEventListener('newborn-profile-changed', handleExternalSyncOrProfileChange);
+  }
+
+  // Bind live sync & profile listeners once at startup
+  bindSyncListenersOnce();
 
   // Resume background 60s notification-shade refresh if previously pinned
   ensurePinNotifTimer();
