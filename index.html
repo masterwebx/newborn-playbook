@@ -20,7 +20,10 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
+      <div class="brand-group">
+        <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.1.0</button>
+      </div>
       <div class="topbar-actions">
         <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Install App</button>
         <button class="help-header-btn" id="open2am" type="button">🌙 2 AM</button>
@@ -75,6 +78,20 @@
         <button class="help-tab" data-help="water" type="button">💧 Water Broke?</button>
       </div>
       <div id="helpBody"></div>
+    </div>
+  </div>
+
+  <!-- What's New / Changelog Modal -->
+  <div class="modal-backdrop" id="changelogModal" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="changelogTitle">✨ What’s New</h2>
+        <button class="close-btn" id="closeChangelog" type="button" aria-label="Close">✕</button>
+      </div>
+      <div id="changelogBody"></div>
+      <div class="changelog-footer">
+        <button class="btn btn-primary changelog-done-btn" id="gotItChangelog" type="button">Got it!</button>
+      </div>
     </div>
   </div>
 
@@ -522,6 +539,36 @@
       'ped-check': 'Ped / OB Check',
       'later': 'Months 2–12+'
     };
+
+    const APP_VERSION = '2.1.0';
+    const VERSION_KEY = 'newborn_playbook_version_v1';
+    const CHANGELOG = [
+      {
+        version: '2.1.0',
+        title: 'Log Earlier Feeds & What’s New',
+        items: [
+          'Log a past feeding time with quick presets (15m–2h ago) or an exact time picker.',
+          'Visible app version badge in the header & automatic What’s New popup on updates.'
+        ]
+      },
+      {
+        version: '2.0.0',
+        title: 'Installable App & Feed/Diaper Tracker',
+        items: [
+          '1-tap Install App (PWA) with offline support and automatic update refresh.',
+          '4-tab bottom navigation for easy thumb reach across Track, Guide, Positions, and Notes.',
+          'One-handed Feed & Diaper Tracker with flexible countdown timer and 24h pediatrician summary.'
+        ]
+      },
+      {
+        version: '1.2.0',
+        title: 'Pushing Positions & Video Tracking',
+        items: [
+          'Dedicated hospital-bed Positions guide with direct video timestamps.',
+          '#1–#143 note numbering, auto-watched tracking, and direct Watch Next button.'
+        ]
+      }
+    ];
 
     const STORAGE_KEY = 'newborn_playbook_checklist_v2';
     const WATCHED_KEY = 'newborn_playbook_watched_v1';
@@ -1233,10 +1280,77 @@
     });
     document.getElementById('close2am').addEventListener('click', () => helpModal.classList.remove('open'));
     helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.classList.remove('open'); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') helpModal.classList.remove('open'); });
     document.querySelectorAll('.help-tab').forEach(btn => {
       btn.addEventListener('click', () => { activeHelp = btn.dataset.help; renderHelp(); });
     });
+
+    // What's New / Changelog Modal wiring
+    const changelogModal = document.getElementById('changelogModal');
+    const changelogBody = document.getElementById('changelogBody');
+    const openChangelogBtn = document.getElementById('openChangelog');
+    if (openChangelogBtn) openChangelogBtn.textContent = `v${APP_VERSION}`;
+
+    function renderChangelog() {
+      changelogBody.innerHTML = `
+        <div class="changelog-list">
+          ${CHANGELOG.map((entry, idx) => {
+            const isCurrent = entry.version === APP_VERSION || idx === 0;
+            return `
+              <article class="changelog-entry ${isCurrent ? 'is-current' : ''}">
+                <div class="changelog-entry-head">
+                  <span class="changelog-ver">v${escapeHtml(entry.version)}</span>
+                  ${isCurrent ? '<span class="changelog-badge">Latest</span>' : ''}
+                </div>
+                <h3>${escapeHtml(entry.title)}</h3>
+                <ul class="clean-list">
+                  ${entry.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                </ul>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function openChangelogModal() {
+      renderChangelog();
+      changelogModal.classList.add('open');
+    }
+
+    function closeChangelogModal() {
+      changelogModal.classList.remove('open');
+    }
+
+    if (openChangelogBtn) openChangelogBtn.addEventListener('click', openChangelogModal);
+    document.getElementById('closeChangelog').addEventListener('click', closeChangelogModal);
+    document.getElementById('gotItChangelog').addEventListener('click', closeChangelogModal);
+    changelogModal.addEventListener('click', e => { if (e.target === changelogModal) closeChangelogModal(); });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        helpModal.classList.remove('open');
+        closeChangelogModal();
+      }
+    });
+
+    function checkVersionChangelog() {
+      try {
+        const lastSeen = localStorage.getItem(VERSION_KEY);
+        if (lastSeen !== APP_VERSION) {
+          const hasSavedState = Boolean(
+            lastSeen ||
+            localStorage.getItem(TAB_KEY) ||
+            localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem(WATCHED_KEY) ||
+            localStorage.getItem('baby_tracker_logs_v1')
+          );
+          localStorage.setItem(VERSION_KEY, APP_VERSION);
+          if (hasSavedState) {
+            openChangelogModal();
+          }
+        }
+      } catch (e) {}
+    }
 
     // 1-Tap PWA Install (Android Chrome beforeinstallprompt + iOS Safari tooltip)
     const installBtn = document.getElementById('installAppBtn');
@@ -1333,6 +1447,7 @@
 
     syncBottomNav();
     render();
+    checkVersionChangelog();
   </script>
 </body>
 </html>

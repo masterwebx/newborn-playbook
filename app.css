@@ -98,6 +98,13 @@ summary:focus-visible {
   gap: 10px;
 }
 
+.brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -115,6 +122,36 @@ summary:focus-visible {
   background: none;
   border: none;
   padding: 4px 0;
+}
+
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-warm);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.version-pill:hover {
+  background: var(--surface-sage);
+  border-color: #C8DAD0;
+  color: var(--sage);
+}
+
+.version-pill:active {
+  transform: scale(0.96);
 }
 
 .topbar-actions {
@@ -1291,6 +1328,76 @@ summary:focus-visible {
   font-size: 1.15rem;
 }
 
+/* Changelog / What's New Modal */
+.changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.changelog-entry {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+.changelog-entry.is-current {
+  background: var(--surface-sage);
+  border-color: #C8DAD0;
+}
+
+.changelog-entry-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.changelog-ver {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface-warm);
+  color: var(--ink-muted);
+}
+
+.changelog-entry.is-current .changelog-ver {
+  background: var(--sage);
+  color: #FFFFFF;
+}
+
+.changelog-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: var(--sage);
+  border: 1px solid #C8DAD0;
+}
+
+.changelog-entry h3 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  line-height: 1.28;
+  color: var(--ink);
+}
+
+.changelog-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.changelog-done-btn {
+  min-width: 120px;
+}
+
 /* ==========================================================================
    Positions Page
    ========================================================================== */
@@ -1691,6 +1798,11 @@ summary:focus-visible {
     font-size: 0.98rem;
   }
 
+  .version-pill {
+    padding: 2px 7px;
+    font-size: 0.68rem;
+  }
+
   .install-btn,
   .help-header-btn {
     min-height: 40px;
@@ -1835,6 +1947,14 @@ summary:focus-visible {
     font-size: 1.25rem;
   }
 
+  .changelog-entry {
+    padding: 14px 14px;
+  }
+
+  .changelog-done-btn {
+    width: 100%;
+  }
+
   .tracker-diaper-grid {
     gap: 8px;
   }
@@ -1846,8 +1966,17 @@ summary:focus-visible {
 }
 
 @media (max-width: 380px) {
+  .brand-group {
+    gap: 4px;
+  }
+
   .brand {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+  }
+
+  .version-pill {
+    padding: 2px 6px;
+    font-size: 0.64rem;
   }
 
   .install-btn,

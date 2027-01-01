@@ -22,6 +22,14 @@
   const BOTTLE_OZ_PRESETS = [1, 1.5, 2, 2.5, 3, 4];
   const FEED_NOTE_CHIPS = ['Spit-up', 'Sleepy', 'Great latch', 'Gassy'];
   const POOP_COLOR_CHIPS = ['Meconium / Dark', 'Green', 'Yellow / Seedy', 'Blowout'];
+  const EARLIER_TIME_PRESETS = [
+    { label: '15m ago', minutes: 15 },
+    { label: '30m ago', minutes: 30 },
+    { label: '45m ago', minutes: 45 },
+    { label: '1h ago', minutes: 60 },
+    { label: '1.5h ago', minutes: 90 },
+    { label: '2h ago', minutes: 120 }
+  ];
 
   // Module-scoped UI state
   let activeContainer = null;
@@ -29,6 +37,7 @@
   let toastTimer = null;
   let openCustomInterval = false;
   let showPreFeedDetails = false;
+  let showEarlierFeedModal = false;
   let openDayKeys = {}; // { 'YYYY-MM-DD': boolean }
   let editingEntryId = null;
   let recentFeedId = null; // recently logged feed eligible for quick-tagging
@@ -37,6 +46,7 @@
 
   // Draft pre-feed details (optional, never blocks 1-tap Fed Now)
   let feedDraft = createEmptyFeedDraft();
+  let earlierFeedDraft = createEmptyEarlierFeedDraft();
 
   function createEmptyFeedDraft() {
     return {
@@ -45,6 +55,19 @@
       oz: 2,
       bottleType: 'Breast Milk', // 'Breast Milk' | 'Formula'
       tags: [],
+      note: ''
+    };
+  }
+
+  function createEmptyEarlierFeedDraft(defaultMinutesAgo) {
+    const minsAgo = typeof defaultMinutesAgo === 'number' ? defaultMinutesAgo : 30;
+    return {
+      ts: Date.now() - minsAgo * 60 * 1000,
+      presetMins: minsAgo,
+      method: '', // '', 'breast', 'bottle'
+      side: '', // 'Left', 'Right', 'Both'
+      oz: 2,
+      bottleType: 'Breast Milk', // 'Breast Milk' | 'Formula'
       note: ''
     };
   }
@@ -665,6 +688,32 @@
       .bt-fed-btn:hover { background: var(--sage-hover, #2C483E); }
       .bt-fed-btn:active { transform: scale(0.98); }
 
+      /* Secondary 1-handed Log Earlier Feed Button */
+      .bt-earlier-btn {
+        width: 100%;
+        min-height: 48px;
+        margin-top: 10px;
+        border: 1.5px solid rgba(56, 89, 77, 0.32);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--sage, #38594D);
+        font-family: inherit;
+        font-size: 0.96rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+        touch-action: manipulation;
+      }
+      .bt-earlier-btn:hover {
+        background: var(--surface, #FFFFFF);
+        border-color: var(--sage, #38594D);
+      }
+      .bt-earlier-btn:active { transform: scale(0.98); }
+
       /* Quick post-log or pre-log details */
       .bt-quick-bar {
         margin-top: 12px;
@@ -1103,13 +1152,20 @@
 
       .bt-datetime-input {
         width: 100%;
+        min-height: 46px;
         padding: 10px 12px;
         border: 1px solid var(--border, #E9E1D5);
         border-radius: 12px;
         font-family: inherit;
-        font-size: 0.94rem;
+        font-size: 16px;
         background: var(--bg, #FBF8F3);
         color: var(--ink, #23211E);
+      }
+
+      .bt-field-hint {
+        font-size: 0.78rem;
+        color: var(--ink-soft, #878178);
+        margin-top: 6px;
       }
 
       .bt-modal-actions {
@@ -1128,6 +1184,20 @@
         font-size: 0.94rem;
         font-weight: 700;
         cursor: pointer;
+        touch-action: manipulation;
+      }
+      .bt-btn-cancel {
+        min-height: 46px;
+        padding: 0 16px;
+        border: 1px solid var(--border, #E9E1D5);
+        border-radius: 13px;
+        background: var(--surface-warm, #F4EDE2);
+        color: var(--ink-muted, #58544E);
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
       }
       .bt-btn-delete {
         min-height: 46px;
@@ -1610,6 +1680,123 @@
     `;
   }
 
+  function renderEarlierFeedModal(lastBreastSide) {
+    if (!showEarlierFeedModal) return '';
+
+    const draft = earlierFeedDraft;
+    const now = Date.now();
+    const method = draft.method || '';
+    const side = draft.side || '';
+    const oz = typeof draft.oz === 'number' ? draft.oz : 2;
+    const bottleType = draft.bottleType || 'Breast Milk';
+    const suggestedSide = lastBreastSide === 'Left' ? 'Right' : lastBreastSide === 'Right' ? 'Left' : '';
+
+    return `
+      <div class="bt-modal-backdrop" id="bt-earlier-backdrop">
+        <div class="bt-modal" role="dialog" aria-modal="true" aria-label="Log earlier feed">
+          <div class="bt-modal-head">
+            <h3 class="bt-modal-title">🕐 Log Earlier Feed</h3>
+            <button type="button" class="bt-close-btn" data-action="close-earlier-feed" aria-label="Close">×</button>
+          </div>
+
+          <div class="bt-field">
+            <span class="bt-field-label">Quick Time</span>
+            <div class="bt-chip-row" style="margin-top:0;">
+              ${EARLIER_TIME_PRESETS.map(
+                (p) =>
+                  `<button type="button" class="bt-chip ${
+                    draft.presetMins === p.minutes ? 'is-active' : ''
+                  }" data-action="earlier-preset" data-mins="${p.minutes}">${p.label}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="bt-field">
+            <label class="bt-field-label" for="bt-earlier-dt">Exact Date &amp; Time</label>
+            <input
+              type="datetime-local"
+              id="bt-earlier-dt"
+              class="bt-datetime-input"
+              value="${toDatetimeLocalValue(draft.ts)}"
+              max="${toDatetimeLocalValue(now)}"
+            />
+            <div class="bt-field-hint">Tap a chip above or pick any exact past time.</div>
+          </div>
+
+          <div class="bt-field">
+            <span class="bt-field-label">Feed Details (optional)</span>
+            <div class="bt-chip-row" style="margin-top:0;">
+              <button type="button" class="bt-chip ${method === 'breast' ? 'is-active' : ''}" data-action="earlier-feed-method" data-value="breast">🤱 Breast</button>
+              <button type="button" class="bt-chip ${method === 'bottle' ? 'is-active' : ''}" data-action="earlier-feed-method" data-value="bottle">🍼 Bottle</button>
+            </div>
+            ${
+              method === 'breast'
+                ? `
+              <div class="bt-chip-row">
+                ${['Left', 'Right', 'Both']
+                  .map((s) => {
+                    const cls =
+                      side === s
+                        ? 'is-active'
+                        : !side && suggestedSide === s
+                        ? 'is-suggested'
+                        : '';
+                    return `<button type="button" class="bt-chip ${cls}" data-action="earlier-feed-side" data-value="${s}">${s}${
+                      !side && suggestedSide === s ? ' ★' : ''
+                    }</button>`;
+                  })
+                  .join('')}
+              </div>`
+                : ''
+            }
+            ${
+              method === 'bottle'
+                ? `
+              <div class="bt-chip-row">
+                ${BOTTLE_OZ_PRESETS.map(
+                  (val) =>
+                    `<button type="button" class="bt-chip ${oz === val ? 'is-active' : ''}" data-action="earlier-feed-oz" data-value="${val}">${val} oz</button>`
+                ).join('')}
+                <span class="bt-oz-stepper">
+                  <button type="button" class="bt-oz-step" data-action="earlier-feed-oz-step" data-delta="-0.5" aria-label="Decrease ounces">−</button>
+                  <strong style="font-size:0.84rem;min-width:38px;text-align:center;">${oz} oz</strong>
+                  <button type="button" class="bt-oz-step" data-action="earlier-feed-oz-step" data-delta="0.5" aria-label="Increase ounces">+</button>
+                </span>
+              </div>
+              <div class="bt-chip-row">
+                ${['Breast Milk', 'Formula']
+                  .map(
+                    (bt) =>
+                      `<button type="button" class="bt-chip ${bottleType === bt ? 'is-active' : ''}" data-action="earlier-feed-btype" data-value="${bt}">${bt}</button>`
+                  )
+                  .join('')}
+              </div>`
+                : ''
+            }
+          </div>
+
+          <div class="bt-field">
+            <label class="bt-field-label" for="bt-earlier-note">Note (optional)</label>
+            <input
+              type="text"
+              id="bt-earlier-note"
+              class="bt-note-input"
+              style="margin-top:0;font-size:16px;"
+              value="${escapeHtml(draft.note || '')}"
+              placeholder="Optional note (e.g. 15 min, burped well)..."
+              maxlength="160"
+            />
+          </div>
+
+          <div class="bt-modal-actions">
+            <button type="button" class="bt-btn-cancel" data-action="close-earlier-feed">Cancel</button>
+            <button type="button" class="bt-btn-save" data-action="save-earlier-feed">Save Earlier Feed</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   // ---------- Main Render ----------
   function renderTracker() {
     if (!activeContainer) return;
@@ -1699,6 +1886,11 @@
           <button type="button" class="bt-fed-btn" data-action="fed-now">
             <span>🍼</span>
             <span>Fed Now</span>
+          </button>
+
+          <button type="button" class="bt-earlier-btn" data-action="open-earlier-feed">
+            <span>🕐</span>
+            <span>Log Earlier Feed</span>
           </button>
 
           <!-- Optional Quick Feed Details (before or right after logging) -->
@@ -1901,6 +2093,7 @@
         </section>
 
         ${renderEditModal(logs)}
+        ${renderEarlierFeedModal(lastBreastSide)}
         <div id="bt-toast" class="bt-toast" role="status" aria-live="polite"></div>
       </div>
     `;
@@ -1919,6 +2112,13 @@
       return;
     }
 
+    // Close earlier feed modal on backdrop click
+    if (e.target && e.target.id === 'bt-earlier-backdrop') {
+      showEarlierFeedModal = false;
+      renderTracker();
+      return;
+    }
+
     const btn = e.target.closest('[data-action]');
     if (!btn || !activeContainer.contains(btn)) return;
 
@@ -1926,6 +2126,96 @@
 
     if (action === 'fed-now') {
       logFeedNow();
+      return;
+    }
+
+    if (action === 'open-earlier-feed') {
+      editingEntryId = null;
+      earlierFeedDraft = createEmptyEarlierFeedDraft(30);
+      showEarlierFeedModal = true;
+      renderTracker();
+      return;
+    }
+
+    if (action === 'close-earlier-feed') {
+      showEarlierFeedModal = false;
+      renderTracker();
+      return;
+    }
+
+    if (action === 'earlier-preset') {
+      const mins = parseInt(btn.getAttribute('data-mins'), 10);
+      if (!isNaN(mins)) {
+        const now = Date.now();
+        earlierFeedDraft.ts = now - mins * 60 * 1000;
+        earlierFeedDraft.presetMins = mins;
+        const dtInput = activeContainer.querySelector('#bt-earlier-dt');
+        if (dtInput) {
+          dtInput.max = toDatetimeLocalValue(now);
+          dtInput.value = toDatetimeLocalValue(earlierFeedDraft.ts);
+        }
+        activeContainer.querySelectorAll('[data-action="earlier-preset"]').forEach((chip) => {
+          const chipMins = parseInt(chip.getAttribute('data-mins'), 10);
+          chip.classList.toggle('is-active', chipMins === mins);
+        });
+      }
+      return;
+    }
+
+    if (action === 'earlier-feed-method') {
+      syncEarlierModalInputs();
+      const val = btn.getAttribute('data-value') || '';
+      earlierFeedDraft.method = earlierFeedDraft.method === val ? '' : val;
+      if (earlierFeedDraft.method === 'bottle' && typeof earlierFeedDraft.oz !== 'number') {
+        earlierFeedDraft.oz = 2;
+        earlierFeedDraft.bottleType = earlierFeedDraft.bottleType || 'Breast Milk';
+      }
+      renderTracker();
+      return;
+    }
+
+    if (action === 'earlier-feed-side') {
+      syncEarlierModalInputs();
+      const val = btn.getAttribute('data-value') || '';
+      earlierFeedDraft.method = 'breast';
+      earlierFeedDraft.side = earlierFeedDraft.side === val ? '' : val;
+      renderTracker();
+      return;
+    }
+
+    if (action === 'earlier-feed-oz') {
+      syncEarlierModalInputs();
+      const val = parseFloat(btn.getAttribute('data-value'));
+      if (!isNaN(val)) {
+        earlierFeedDraft.method = 'bottle';
+        earlierFeedDraft.oz = val;
+        renderTracker();
+      }
+      return;
+    }
+
+    if (action === 'earlier-feed-oz-step') {
+      syncEarlierModalInputs();
+      const delta = parseFloat(btn.getAttribute('data-delta'));
+      if (!isNaN(delta)) {
+        earlierFeedDraft.method = 'bottle';
+        const current = typeof earlierFeedDraft.oz === 'number' ? earlierFeedDraft.oz : 2;
+        earlierFeedDraft.oz = Math.max(0.5, Math.min(12, Math.round((current + delta) * 2) / 2));
+        renderTracker();
+      }
+      return;
+    }
+
+    if (action === 'earlier-feed-btype') {
+      syncEarlierModalInputs();
+      earlierFeedDraft.method = 'bottle';
+      earlierFeedDraft.bottleType = btn.getAttribute('data-value') || 'Breast Milk';
+      renderTracker();
+      return;
+    }
+
+    if (action === 'save-earlier-feed') {
+      saveEarlierFeed();
       return;
     }
 
@@ -2249,6 +2539,74 @@
     }
   }
 
+  function syncEarlierModalInputs() {
+    if (!activeContainer) return;
+    const dtInput = activeContainer.querySelector('#bt-earlier-dt');
+    const noteInput = activeContainer.querySelector('#bt-earlier-note');
+    if (dtInput && dtInput.value) {
+      const parsed = new Date(dtInput.value).getTime();
+      if (!isNaN(parsed)) earlierFeedDraft.ts = parsed;
+    }
+    if (noteInput) {
+      earlierFeedDraft.note = noteInput.value;
+    }
+  }
+
+  function saveEarlierFeed() {
+    if (!activeContainer) return;
+    syncEarlierModalInputs();
+
+    const dtInput = activeContainer.querySelector('#bt-earlier-dt');
+    const rawVal = dtInput ? dtInput.value : '';
+    const parsedTs = rawVal ? new Date(rawVal).getTime() : NaN;
+    const now = Date.now();
+
+    if (isNaN(parsedTs)) {
+      showToast('Please choose a valid date and time');
+      return;
+    }
+
+    if (parsedTs > now) {
+      if (dtInput) dtInput.max = toDatetimeLocalValue(now);
+      showToast('Please pick a time before now');
+      return;
+    }
+
+    vibrateLight();
+    const logs = loadLogs();
+    const entry = {
+      id: genId(),
+      type: 'feed',
+      ts: parsedTs,
+      method: earlierFeedDraft.method || '',
+      side: earlierFeedDraft.method === 'breast' ? earlierFeedDraft.side || '' : '',
+      oz: earlierFeedDraft.method === 'bottle' ? earlierFeedDraft.oz : null,
+      bottleType: earlierFeedDraft.method === 'bottle' ? earlierFeedDraft.bottleType || 'Breast Milk' : '',
+      tags: [],
+      note: (earlierFeedDraft.note || '').trim()
+    };
+
+    logs.push(entry);
+    const savedLogs = saveLogs(logs);
+
+    const latestFeed = getLastFeed(savedLogs);
+    if (latestFeed && latestFeed.id === entry.id) {
+      alertBannerText = null;
+      const settings = loadSettings();
+      if (settings.lastAlertedFeedId) {
+        settings.lastAlertedFeedId = null;
+        saveSettings(settings);
+      }
+    }
+
+    openDayKeys[getDayKey(entry.ts)] = true;
+    showEarlierFeedModal = false;
+    earlierFeedDraft = createEmptyEarlierFeedDraft(30);
+
+    renderTracker();
+    showToast('🕐 Earlier feed logged for ' + formatTime(entry.ts));
+  }
+
   function mutateEditingEntry(fn) {
     if (!editingEntryId || !activeContainer) return;
     const logs = loadLogs();
@@ -2270,7 +2628,26 @@
   function handleInput(e) {
     if (!activeContainer) return;
     const target = e.target;
-    if (!target || target.getAttribute('data-action') !== 'feed-note') return;
+    if (!target) return;
+
+    if (target.id === 'bt-earlier-note') {
+      earlierFeedDraft.note = target.value;
+      return;
+    }
+
+    if (target.id === 'bt-earlier-dt') {
+      const parsed = target.value ? new Date(target.value).getTime() : NaN;
+      if (!isNaN(parsed)) {
+        earlierFeedDraft.ts = parsed;
+      }
+      earlierFeedDraft.presetMins = null;
+      activeContainer.querySelectorAll('[data-action="earlier-preset"]').forEach((chip) => {
+        chip.classList.remove('is-active');
+      });
+      return;
+    }
+
+    if (target.getAttribute('data-action') !== 'feed-note') return;
     const scope = target.getAttribute('data-scope');
     if (scope === 'post' && recentFeedId) {
       const logs = loadLogs();
@@ -2316,12 +2693,14 @@
     } catch (_) {}
     openCustomInterval = false;
     showPreFeedDetails = false;
+    showEarlierFeedModal = false;
     openDayKeys = {};
     editingEntryId = null;
     recentFeedId = null;
     recentPoopId = null;
     alertBannerText = null;
     feedDraft = createEmptyFeedDraft();
+    earlierFeedDraft = createEmptyEarlierFeedDraft();
 
     if (activeContainer && document.body.contains(activeContainer)) {
       renderTracker();
