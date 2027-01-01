@@ -22,9 +22,10 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.1.0</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.2.0</button>
       </div>
       <div class="topbar-actions">
+        <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
         <button class="install-btn" id="installAppBtn" type="button" hidden>📲 Install App</button>
         <button class="help-header-btn" id="open2am" type="button">🌙 2 AM</button>
       </div>
@@ -540,9 +541,19 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '2.1.0';
+    const APP_VERSION = '2.2.0';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '2.2.0',
+        title: 'Feed Durations, Quick Notes & Live Timer',
+        items: [
+          'Quick feed duration pills (10, 15, 30, 45, 60 min) in main log, Earlier Feed, and Edit.',
+          'New quick note chips: All good, Crying, and Couldn\'t feed.',
+          'Live HH:MM:SS countdown timer + top-bar timer pill visible across all tabs.',
+          'Pin Timer Notification to Android\'s notification shade (plus 1-tap Phone Clock timer).'
+        ]
+      },
       {
         version: '2.1.0',
         title: 'Log Earlier Feeds & What’s New',
@@ -774,6 +785,7 @@
         window.BabyTracker.resetAll();
       }
       render();
+      updateHeaderTimerPill();
     }
 
     function escapeHtml(s) {
@@ -795,6 +807,7 @@
       try { localStorage.setItem(TAB_KEY, currentMode); } catch (e) {}
       syncBottomNav();
       render();
+      updateHeaderTimerPill();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1445,8 +1458,38 @@
       });
     }
 
+    // Live Cross-Tab Top-Bar Timer Pill
+    const headerTimerPill = document.getElementById('headerTimerPill');
+
+    function updateHeaderTimerPill() {
+      if (!headerTimerPill) return;
+      const info = window.BabyTracker?.getNextFeedInfo?.();
+      if (info && info.active && currentMode !== 'track') {
+        const isOverdue = Boolean(info.overdue);
+        const isSoon = !isOverdue && (
+          Boolean(info.soon) ||
+          (typeof info.remainingMs === 'number' && info.remainingMs <= 15 * 60 * 1000) ||
+          (typeof info.remainingMin === 'number' && info.remainingMin <= 15)
+        );
+        headerTimerPill.textContent = `🍼 ${info.shortText || ''}`.trim();
+        headerTimerPill.classList.toggle('is-overdue', isOverdue);
+        headerTimerPill.classList.toggle('is-soon', isSoon);
+        headerTimerPill.hidden = false;
+      } else {
+        headerTimerPill.hidden = true;
+        headerTimerPill.classList.remove('is-overdue', 'is-soon');
+      }
+    }
+
+    if (headerTimerPill) {
+      headerTimerPill.addEventListener('click', () => setMode('track'));
+    }
+
+    setInterval(updateHeaderTimerPill, 1000);
+
     syncBottomNav();
     render();
+    updateHeaderTimerPill();
     checkVersionChangelog();
   </script>
 </body>

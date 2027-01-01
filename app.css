@@ -161,6 +161,64 @@ summary:focus-visible {
   flex-shrink: 0;
 }
 
+/* Live Cross-Tab Header Timer Pill */
+.header-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid #C8DAD0;
+  background: var(--surface-sage);
+  color: var(--sage);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.header-timer-pill:hover {
+  background: var(--sage-soft);
+  border-color: var(--sage);
+}
+
+.header-timer-pill:active {
+  transform: scale(0.96);
+}
+
+.header-timer-pill.is-soon {
+  background: var(--surface-amber);
+  border-color: #E7CE93;
+  color: var(--amber);
+}
+
+.header-timer-pill.is-soon:hover {
+  background: #F7E8C3;
+  border-color: var(--amber);
+}
+
+.header-timer-pill.is-overdue {
+  background: var(--surface-red);
+  border-color: #EBC5C5;
+  color: var(--red);
+}
+
+.header-timer-pill.is-overdue:hover {
+  background: #FAE2E2;
+  border-color: var(--red);
+}
+
+.header-timer-pill[hidden] {
+  display: none !important;
+}
+
 /* 1-Tap Install App Button in Top Header */
 .install-btn {
   display: inline-flex;
@@ -1803,6 +1861,12 @@ summary:focus-visible {
     font-size: 0.68rem;
   }
 
+  .header-timer-pill {
+    min-height: 34px;
+    padding: 5px 9px;
+    font-size: 0.74rem;
+  }
+
   .install-btn,
   .help-header-btn {
     min-height: 40px;
@@ -1977,6 +2041,12 @@ summary:focus-visible {
   .version-pill {
     padding: 2px 6px;
     font-size: 0.64rem;
+  }
+
+  .header-timer-pill {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.7rem;
   }
 
   .install-btn,

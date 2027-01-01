@@ -8,6 +8,7 @@
   const DEFAULT_SETTINGS = {
     intervalMinutes: 180, // 3h default, adaptable as baby grows
     alertsEnabled: false,
+    pinnedNotification: false,
     lastAlertedFeedId: null
   };
 
@@ -20,7 +21,16 @@
   ];
 
   const BOTTLE_OZ_PRESETS = [1, 1.5, 2, 2.5, 3, 4];
-  const FEED_NOTE_CHIPS = ['Spit-up', 'Sleepy', 'Great latch', 'Gassy'];
+  const FEED_DURATION_PRESETS = [10, 15, 30, 45, 60];
+  const FEED_NOTE_CHIPS = [
+    'All good',
+    'Crying',
+    "Couldn't feed",
+    'Spit-up',
+    'Sleepy',
+    'Great latch',
+    'Gassy'
+  ];
   const POOP_COLOR_CHIPS = ['Meconium / Dark', 'Green', 'Yellow / Seedy', 'Blowout'];
   const EARLIER_TIME_PRESETS = [
     { label: '15m ago', minutes: 15 },
@@ -34,6 +44,7 @@
   // Module-scoped UI state
   let activeContainer = null;
   let tickTimer = null;
+  let pinNotifTimer = null;
   let toastTimer = null;
   let openCustomInterval = false;
   let showPreFeedDetails = false;
@@ -54,6 +65,7 @@
       side: '', // 'Left', 'Right', 'Both'
       oz: 2,
       bottleType: 'Breast Milk', // 'Breast Milk' | 'Formula'
+      durationMin: null,
       tags: [],
       note: ''
     };
@@ -68,6 +80,8 @@
       side: '', // 'Left', 'Right', 'Both'
       oz: 2,
       bottleType: 'Breast Milk', // 'Breast Milk' | 'Formula'
+      durationMin: null,
+      tags: [],
       note: ''
     };
   }
@@ -110,6 +124,7 @@
             ? Math.round(parsed.intervalMinutes)
             : DEFAULT_SETTINGS.intervalMinutes,
         alertsEnabled: Boolean(parsed.alertsEnabled),
+        pinnedNotification: Boolean(parsed.pinnedNotification),
         lastAlertedFeedId: parsed.lastAlertedFeedId || null
       };
     } catch (_) {
@@ -142,6 +157,14 @@
   function formatTime(ts) {
     const d = new Date(ts);
     return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function formatHms(ms) {
+    const totalSec = Math.max(0, Math.floor(Math.abs(ms) / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
 
   function formatDurationShort(ms, showSecondsWhenUnder15m) {
@@ -299,31 +322,134 @@
     }
   }
 
+  function showNotificationSafe(title, options) {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+      return Promise.resolve(false);
+    }
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      return navigator.serviceWorker.ready
+        .then((reg) => {
+          if (reg && typeof reg.showNotification === 'function') {
+            return reg.showNotification(title, options).then(() => true);
+          }
+          new Notification(title, options);
+          return true;
+        })
+        .catch(() => {
+          try {
+            new Notification(title, options);
+            return true;
+          } catch (_) {
+            return false;
+          }
+        });
+    }
+    try {
+      new Notification(title, options);
+      return Promise.resolve(true);
+    } catch (_) {
+      return Promise.resolve(false);
+    }
+  }
+
+  function closePinnedNotification() {
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready
+        .then((reg) => {
+          if (reg && typeof reg.getNotifications === 'function') {
+            return reg.getNotifications({ tag: 'baby-feed-timer' }).then((list) => {
+              list.forEach((n) => {
+                try {
+                  n.close();
+                } catch (_) {}
+              });
+            });
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   function triggerFeedDueAlert(lastFeed, settings) {
     playGentleChime();
-    alertBannerText = 'Time for baby\'s next feed (due ' + formatTime(lastFeed.ts + settings.intervalMinutes * 60000) + ').';
+    alertBannerText =
+      'Time for baby\'s next feed (due ' +
+      formatTime(lastFeed.ts + settings.intervalMinutes * 60000) +
+      ').';
 
-    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-      try {
-        new Notification('Next Baby Feed', {
-          body: 'It has been ' + formatIntervalLabel(settings.intervalMinutes) + ' since the last feed.',
-          tag: 'baby-feed-due'
+    showNotificationSafe('🍼 Next Baby Feed', {
+      body: 'It has been ' + formatIntervalLabel(settings.intervalMinutes) + ' since the last feed.',
+      tag: 'baby-feed-timer',
+      silent: false,
+      renotify: true,
+      requireInteraction: true
+    });
+  }
+
+  function updatePinnedNotification() {
+    const settings = loadSettings();
+    if (!settings.pinnedNotification) return;
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+
+    const logs = loadLogs();
+    const lastFeed = getLastFeed(logs);
+    if (!lastFeed) {
+      closePinnedNotification();
+      return;
+    }
+
+    const now = Date.now();
+    const nextFeedTs = lastFeed.ts + settings.intervalMinutes * 60 * 1000;
+    const remainingMs = nextFeedTs - now;
+
+    if (remainingMs <= 0) {
+      if (settings.lastAlertedFeedId !== lastFeed.id) {
+        settings.lastAlertedFeedId = lastFeed.id;
+        saveSettings(settings);
+        triggerFeedDueAlert(lastFeed, settings);
+      } else {
+        const overText = formatDurationShort(-remainingMs, false);
+        const title =
+          overText === 'just now'
+            ? '🍼 Feed due now (' + formatTime(nextFeedTs) + ')'
+            : '🍼 Feed overdue by ' + overText + ' (due ' + formatTime(nextFeedTs) + ')';
+        showNotificationSafe(title, {
+          body: 'Last fed at ' + formatTime(lastFeed.ts) + ' · Every ' + formatIntervalLabel(settings.intervalMinutes),
+          tag: 'baby-feed-timer',
+          silent: true,
+          renotify: false,
+          requireInteraction: true
         });
-      } catch (_) {
-        // Some mobile browsers require ServiceWorkerRegistration.showNotification
-        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-          navigator.serviceWorker.ready
-            .then((reg) => {
-              if (reg && reg.showNotification) {
-                reg.showNotification('Next Baby Feed', {
-                  body: 'It has been ' + formatIntervalLabel(settings.intervalMinutes) + ' since the last feed.',
-                  tag: 'baby-feed-due'
-                });
-              }
-            })
-            .catch(() => {});
-        }
       }
+      return;
+    }
+
+    const inText = formatDurationShort(remainingMs, false);
+    const title = '🍼 Next feed at ' + formatTime(nextFeedTs) + ' (in ' + inText + ')';
+    showNotificationSafe(title, {
+      body: 'Last fed at ' + formatTime(lastFeed.ts) + ' · Every ' + formatIntervalLabel(settings.intervalMinutes),
+      tag: 'baby-feed-timer',
+      silent: true,
+      renotify: false,
+      requireInteraction: true
+    });
+  }
+
+  function clearPinNotifTimer() {
+    if (pinNotifTimer) {
+      clearInterval(pinNotifTimer);
+      pinNotifTimer = null;
+    }
+  }
+
+  function ensurePinNotifTimer() {
+    const settings = loadSettings();
+    if (!settings.pinnedNotification) {
+      clearPinNotifTimer();
+      return;
+    }
+    if (!pinNotifTimer) {
+      pinNotifTimer = setInterval(updatePinnedNotification, 60000);
     }
   }
 
@@ -360,6 +486,8 @@
     let totalOz = 0;
     let bottleCount = 0;
     let breastCount = 0;
+    let totalDurationMin = 0;
+    let durationCount = 0;
     const poopColors = {};
 
     subset.forEach((l) => {
@@ -374,6 +502,10 @@
           if (typeof l.oz === 'number' && !isNaN(l.oz)) totalOz += l.oz;
         } else if (l.method === 'breast') {
           breastCount += 1;
+        }
+        if (typeof l.durationMin === 'number' && !isNaN(l.durationMin) && l.durationMin > 0) {
+          totalDurationMin += l.durationMin;
+          durationCount += 1;
         }
       }
       if ((l.type === 'poop' || l.type === 'both') && l.poopColor) {
@@ -397,6 +529,7 @@
       totalOz: Math.round(totalOz * 10) / 10,
       bottleCount: bottleCount,
       breastCount: breastCount,
+      avgDurationMin: durationCount > 0 ? Math.round(totalDurationMin / durationCount) : null,
       avgGapMs: avgGapMs,
       poopColors: poopColors
     };
@@ -419,6 +552,9 @@
     if (last24.totalOz > 0) {
       feedLine += ' | Bottles: ' + last24.totalOz + ' oz';
     }
+    if (last24.avgDurationMin != null) {
+      feedLine += ' | Avg duration: ' + last24.avgDurationMin + 'm';
+    }
     if (last24.breastCount > 0 && last24.bottleCount > 0) {
       feedLine += ' (' + last24.breastCount + ' breast, ' + last24.bottleCount + ' bottle)';
     }
@@ -433,7 +569,18 @@
     lines.push(poopLine);
 
     if (lastFeed) {
-      lines.push('- Last Feed: ' + formatTime(lastFeed.ts) + ' (' + formatDurationShort(now - lastFeed.ts, false) + ' ago)');
+      const durPart =
+        typeof lastFeed.durationMin === 'number' && lastFeed.durationMin > 0
+          ? ' · ' + lastFeed.durationMin + 'm'
+          : '';
+      lines.push(
+        '- Last Feed: ' +
+          formatTime(lastFeed.ts) +
+          durPart +
+          ' (' +
+          formatDurationShort(now - lastFeed.ts, false) +
+          ' ago)'
+      );
     }
     lines.push('- Target Feed Interval: every ' + formatIntervalLabel(settings.intervalMinutes));
     lines.push('');
@@ -463,6 +610,7 @@
         stats.poopCount +
         ' poop';
       if (stats.totalOz > 0) dayLine += ' (' + stats.totalOz + ' oz bottle)';
+      if (stats.avgDurationMin != null) dayLine += ' · avg ' + stats.avgDurationMin + 'm';
       lines.push(dayLine);
     }
 
@@ -479,6 +627,9 @@
         parts.push('Bottle · ' + ozPart + (entry.bottleType ? ' (' + entry.bottleType + ')' : ''));
       } else {
         parts.push('Feed');
+      }
+      if (typeof entry.durationMin === 'number' && entry.durationMin > 0) {
+        parts.push(entry.durationMin + 'm');
       }
       if (Array.isArray(entry.tags) && entry.tags.length > 0) {
         parts.push(entry.tags.join(', '));
@@ -607,6 +758,44 @@
       .bt-hero.is-due-soon .bt-eyebrow { color: var(--amber, #A6721E); }
       .bt-hero.is-overdue .bt-eyebrow { color: var(--red, #B43838); }
 
+      .bt-active-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        color: var(--sage, #38594D);
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(56, 89, 77, 0.24);
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      .bt-active-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--sage, #38594D);
+        box-shadow: 0 0 0 2px rgba(56, 89, 77, 0.22);
+      }
+      .bt-hero.is-due-soon .bt-active-badge {
+        color: var(--amber, #A6721E);
+        border-color: rgba(166, 114, 30, 0.32);
+      }
+      .bt-hero.is-due-soon .bt-active-dot {
+        background: var(--amber, #A6721E);
+        box-shadow: 0 0 0 2px rgba(166, 114, 30, 0.24);
+      }
+      .bt-hero.is-overdue .bt-active-badge {
+        color: var(--red, #B43838);
+        border-color: rgba(180, 56, 56, 0.32);
+      }
+      .bt-hero.is-overdue .bt-active-dot {
+        background: var(--red, #B43838);
+        box-shadow: 0 0 0 2px rgba(180, 56, 56, 0.24);
+      }
+
       .bt-last-fed {
         font-size: 0.92rem;
         color: var(--ink-muted, #58544E);
@@ -618,6 +807,7 @@
         font-size: 1.55rem;
         line-height: 1.22;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
         color: var(--ink, #23211E);
         margin: 4px 0 14px;
         letter-spacing: -0.015em;
@@ -749,8 +939,16 @@
       .bt-chip-row {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: 7px;
         margin-top: 9px;
+      }
+
+      .bt-chip-prefix {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--ink-soft, #878178);
+        margin-right: 1px;
       }
 
       .bt-chip {
@@ -899,6 +1097,13 @@
         background: var(--sage, #38594D);
         border-color: var(--sage, #38594D);
         color: #FFFFFF;
+      }
+
+      .bt-timer-hint {
+        font-size: 0.76rem;
+        color: var(--ink-soft, #878178);
+        margin-top: 7px;
+        line-height: 1.35;
       }
 
       /* Diaper Card */
@@ -1255,6 +1460,36 @@
     document.head.appendChild(style);
   }
 
+  // ---------- Cross-Tab Next Feed Helper ----------
+  function getNextFeedInfo() {
+    const logs = loadLogs();
+    const settings = loadSettings();
+    const lastFeed = getLastFeed(logs);
+    if (!lastFeed) {
+      return {
+        active: false,
+        nextAt: null,
+        remainingMs: 0,
+        overdue: false,
+        shortText: ''
+      };
+    }
+
+    const now = Date.now();
+    const nextAt = lastFeed.ts + settings.intervalMinutes * 60 * 1000;
+    const remainingMs = nextAt - now;
+    const overdue = remainingMs <= 0;
+    const shortText = overdue ? '+' + formatHms(-remainingMs) : formatHms(remainingMs);
+
+    return {
+      active: true,
+      nextAt: nextAt,
+      remainingMs: remainingMs,
+      overdue: overdue,
+      shortText: shortText
+    };
+  }
+
   // ---------- Live Tick (updates countdown without destroying DOM) ----------
   function clearTick() {
     if (tickTimer) {
@@ -1278,6 +1513,7 @@
     const lastFedEl = activeContainer.querySelector('#bt-last-fed-text');
     const countdownEl = activeContainer.querySelector('#bt-countdown-text');
     const eyebrowEl = activeContainer.querySelector('#bt-hero-eyebrow');
+    const badgeEl = activeContainer.querySelector('#bt-timer-active-badge');
     const timerBtn = activeContainer.querySelector('#bt-timer-btn');
 
     if (!heroEl || !lastFedEl || !countdownEl || !eyebrowEl) return;
@@ -1292,7 +1528,10 @@
       eyebrowEl.textContent = 'Feed Tracker';
       lastFedEl.textContent = 'No feeds logged yet';
       countdownEl.textContent = 'Tap below when baby eats';
+      if (badgeEl) badgeEl.style.display = 'none';
     } else {
+      if (badgeEl) badgeEl.style.display = 'inline-flex';
+
       const elapsedMs = Math.max(0, now - lastFeed.ts);
       nextFeedTs = lastFeed.ts + settings.intervalMinutes * 60 * 1000;
       const remainingMs = nextFeedTs - now;
@@ -1307,15 +1546,15 @@
       if (remainingMs <= 0) {
         heroEl.classList.add('is-overdue');
         eyebrowEl.textContent = 'Feed Overdue';
-        const overText = formatDurationShort(-remainingMs, false);
         countdownEl.textContent =
-          (overText === 'just now' ? 'Due now' : 'Overdue by ' + overText) +
-          ' · was due ' +
-          formatTime(nextFeedTs);
+          'Overdue by ' + formatHms(-remainingMs) + ' · was due ' + formatTime(nextFeedTs);
         timerSeconds = settings.intervalMinutes * 60;
 
-        // Fire optional in-app chime / notification once per feed cycle
-        if (settings.alertsEnabled && settings.lastAlertedFeedId !== lastFeed.id) {
+        // Fire non-silent alert notification + gentle chime once per feed cycle
+        if (
+          (settings.alertsEnabled || settings.pinnedNotification) &&
+          settings.lastAlertedFeedId !== lastFeed.id
+        ) {
           settings.lastAlertedFeedId = lastFeed.id;
           saveSettings(settings);
           triggerFeedDueAlert(lastFeed, settings);
@@ -1326,18 +1565,12 @@
         heroEl.classList.add('is-due-soon');
         eyebrowEl.textContent = 'Next Feed Soon';
         countdownEl.textContent =
-          'Next feed by ' +
-          formatTime(nextFeedTs) +
-          ' · in ' +
-          formatDurationShort(remainingMs, true);
+          formatHms(remainingMs) + ' left · next at ' + formatTime(nextFeedTs);
         timerSeconds = Math.max(60, Math.round(remainingMs / 1000));
       } else {
         eyebrowEl.textContent = 'Next Feed Countdown';
         countdownEl.textContent =
-          'Next feed by ' +
-          formatTime(nextFeedTs) +
-          ' · in ' +
-          formatDurationShort(remainingMs, false);
+          formatHms(remainingMs) + ' left · next at ' + formatTime(nextFeedTs);
         timerSeconds = Math.max(60, Math.round(remainingMs / 1000));
       }
     }
@@ -1346,7 +1579,7 @@
       const displayMins = Math.max(1, Math.round(timerSeconds / 60));
       if (isAndroidDevice()) {
         timerBtn.setAttribute('href', buildAndroidTimerIntentUrl(timerSeconds));
-        timerBtn.textContent = '⏰ Set ' + formatIntervalLabel(displayMins) + ' Timer';
+        timerBtn.textContent = '⏰ Start Phone Clock Timer';
       } else {
         timerBtn.setAttribute('data-next-ts', String(nextFeedTs));
         timerBtn.textContent =
@@ -1373,6 +1606,7 @@
       side: feedDraft.method === 'breast' ? feedDraft.side || '' : '',
       oz: feedDraft.method === 'bottle' ? feedDraft.oz : null,
       bottleType: feedDraft.method === 'bottle' ? feedDraft.bottleType || 'Breast Milk' : '',
+      durationMin: typeof feedDraft.durationMin === 'number' ? feedDraft.durationMin : null,
       tags: feedDraft.tags.slice(),
       note: (feedDraft.note || '').trim()
     };
@@ -1387,6 +1621,8 @@
     const todayKey = getDayKey(entry.ts);
     openDayKeys[todayKey] = true;
 
+    updatePinnedNotification();
+    ensurePinNotifTimer();
     renderTracker();
     showToast('🍼 Feed logged at ' + formatTime(entry.ts));
   }
@@ -1445,8 +1681,71 @@
     settings.lastAlertedFeedId = null;
     saveSettings(settings);
     openCustomInterval = false;
+    updatePinnedNotification();
     renderTracker();
     showToast('Feed interval set to ' + formatIntervalLabel(clean));
+  }
+
+  function togglePinnedNotification() {
+    const settings = loadSettings();
+    if (settings.pinnedNotification) {
+      settings.pinnedNotification = false;
+      saveSettings(settings);
+      clearPinNotifTimer();
+      closePinnedNotification();
+      renderTracker();
+      showToast('📌 Pinned timer notification off');
+      return;
+    }
+
+    if (typeof Notification === 'undefined') {
+      showToast('Notifications are not supported in this browser');
+      return;
+    }
+
+    const enablePin = () => {
+      const fresh = loadSettings();
+      fresh.pinnedNotification = true;
+      saveSettings(fresh);
+      ensurePinNotifTimer();
+      const hasFeed = Boolean(getLastFeed(loadLogs()));
+      if (hasFeed) {
+        updatePinnedNotification();
+        showToast('📌 Timer pinned to notification shade');
+      } else {
+        showToast('📌 Pin ready — log a feed to show timer');
+      }
+      renderTracker();
+    };
+
+    if (Notification.permission === 'granted') {
+      enablePin();
+      return;
+    }
+
+    if (Notification.permission === 'denied') {
+      showToast('Allow notifications in browser settings to pin timer');
+      return;
+    }
+
+    try {
+      const permResult = Notification.requestPermission();
+      if (permResult && typeof permResult.then === 'function') {
+        permResult
+          .then((status) => {
+            if (status === 'granted') {
+              enablePin();
+            } else {
+              showToast('Notification permission needed to pin timer');
+            }
+          })
+          .catch(() => {
+            showToast('Could not enable notification permission');
+          });
+      }
+    } catch (_) {
+      showToast('Could not request notification permission');
+    }
   }
 
   function toggleAlerts() {
@@ -1473,6 +1772,7 @@
     if (recentFeedId === id) recentFeedId = null;
     if (recentPoopId === id) recentPoopId = null;
     if (editingEntryId === id) editingEntryId = null;
+    updatePinnedNotification();
     renderTracker();
     showToast('Entry deleted');
   }
@@ -1483,6 +1783,7 @@
     const side = target.side || '';
     const oz = typeof target.oz === 'number' ? target.oz : 2;
     const bottleType = target.bottleType || 'Breast Milk';
+    const durationMin = typeof target.durationMin === 'number' ? target.durationMin : null;
     const tags = Array.isArray(target.tags) ? target.tags : [];
     const note = target.note || '';
     const suggestedSide = lastBreastSide === 'Left' ? 'Right' : lastBreastSide === 'Right' ? 'Left' : '';
@@ -1537,6 +1838,13 @@
         </div>`
           : ''
       }
+      <div class="bt-chip-row">
+        <span class="bt-chip-prefix">⏱</span>
+        ${FEED_DURATION_PRESETS.map(
+          (m) =>
+            `<button type="button" class="bt-chip ${durationMin === m ? 'is-active' : ''}" data-action="feed-duration" data-scope="${scope}" data-value="${m}">${m}m</button>`
+        ).join('')}
+      </div>
       <div class="bt-chip-row">
         ${FEED_NOTE_CHIPS.map(
           (chip) =>
@@ -1627,8 +1935,17 @@
               }
             </div>
             <div class="bt-field">
-              <span class="bt-field-label">Quick Tags</span>
-              <div class="bt-chip-row">
+              <span class="bt-field-label">Duration (optional)</span>
+              <div class="bt-chip-row" style="margin-top:0;">
+                ${FEED_DURATION_PRESETS.map(
+                  (m) =>
+                    `<button type="button" class="bt-chip ${entry.durationMin === m ? 'is-active' : ''}" data-action="edit-feed-duration" data-value="${m}">${m}m</button>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="bt-field">
+              <span class="bt-field-label">Quick Notes</span>
+              <div class="bt-chip-row" style="margin-top:0;">
                 ${FEED_NOTE_CHIPS.map(
                   (chip) =>
                     `<button type="button" class="bt-chip ${tags.indexOf(chip) !== -1 ? 'is-active' : ''}" data-action="edit-feed-tag" data-value="${escapeHtml(chip)}">${escapeHtml(chip)}</button>`
@@ -1689,6 +2006,8 @@
     const side = draft.side || '';
     const oz = typeof draft.oz === 'number' ? draft.oz : 2;
     const bottleType = draft.bottleType || 'Breast Milk';
+    const durationMin = typeof draft.durationMin === 'number' ? draft.durationMin : null;
+    const tags = Array.isArray(draft.tags) ? draft.tags : [];
     const suggestedSide = lastBreastSide === 'Left' ? 'Right' : lastBreastSide === 'Right' ? 'Left' : '';
 
     return `
@@ -1776,6 +2095,26 @@
           </div>
 
           <div class="bt-field">
+            <span class="bt-field-label">Duration (optional)</span>
+            <div class="bt-chip-row" style="margin-top:0;">
+              ${FEED_DURATION_PRESETS.map(
+                (m) =>
+                  `<button type="button" class="bt-chip ${durationMin === m ? 'is-active' : ''}" data-action="earlier-feed-duration" data-value="${m}">${m}m</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="bt-field">
+            <span class="bt-field-label">Quick Notes</span>
+            <div class="bt-chip-row" style="margin-top:0;">
+              ${FEED_NOTE_CHIPS.map(
+                (chip) =>
+                  `<button type="button" class="bt-chip ${tags.indexOf(chip) !== -1 ? 'is-active' : ''}" data-action="earlier-feed-tag" data-value="${escapeHtml(chip)}">${escapeHtml(chip)}</button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="bt-field">
             <label class="bt-field-label" for="bt-earlier-note">Note (optional)</label>
             <input
               type="text"
@@ -1848,6 +2187,9 @@
     if (stats24.avgGapMs != null) {
       feedSubParts.push('avg ' + formatDurationShort(stats24.avgGapMs, false));
     }
+    if (stats24.avgDurationMin != null) {
+      feedSubParts.push(stats24.avgDurationMin + 'm/feed');
+    }
     if (stats24.totalOz > 0) {
       feedSubParts.push(stats24.totalOz + ' oz');
     }
@@ -1873,6 +2215,10 @@
               <div class="bt-eyebrow" id="bt-hero-eyebrow">Next Feed Countdown</div>
               <div class="bt-last-fed" id="bt-last-fed-text">Loading…</div>
             </div>
+            <span class="bt-active-badge" id="bt-timer-active-badge" style="display:none;">
+              <span class="bt-active-dot" aria-hidden="true"></span>
+              <span>Timer Active</span>
+            </span>
           </div>
 
           <div class="bt-countdown" id="bt-countdown-text">—</div>
@@ -1907,7 +2253,7 @@
               : `
             <div class="bt-quick-bar">
               <div class="bt-quick-header">
-                <span>Optional feed details (breast side, oz, notes)</span>
+                <span>Optional feed details (side, oz, duration, notes)</span>
                 <button type="button" class="bt-link-btn" data-action="toggle-pre-details">
                   ${showPreFeedDetails ? 'Hide' : '+ Add before logging'}
                 </button>
@@ -1945,23 +2291,33 @@
               : ''
           }
 
-          <!-- 1-Tap Native Android Timer / iOS .ics + In-App Alert -->
+          <!-- 1-Tap Native Android Timer / iOS .ics + Pin Notification + In-App Alert -->
           <div class="bt-timer-row">
             ${
               android
                 ? `<a id="bt-timer-btn" class="bt-timer-btn" href="${buildAndroidTimerIntentUrl(
                     settings.intervalMinutes * 60
-                  )}">⏰ Set ${formatIntervalLabel(settings.intervalMinutes)} Timer</a>`
+                  )}">⏰ Start Phone Clock Timer</a>`
                 : `<button type="button" id="bt-timer-btn" class="bt-timer-btn" data-action="download-ics">⏰ ${formatIntervalLabel(
                     settings.intervalMinutes
                   )} Reminder (.ics)</button>`
             }
+            <button type="button" class="bt-alert-toggle ${
+              settings.pinnedNotification ? 'is-on' : ''
+            }" data-action="toggle-pin-notif" aria-pressed="${settings.pinnedNotification ? 'true' : 'false'}">
+              ${settings.pinnedNotification ? '📌 Timer Pinned' : '📌 Pin Timer Notification'}
+            </button>
             <button type="button" class="bt-alert-toggle ${
               settings.alertsEnabled ? 'is-on' : ''
             }" data-action="toggle-alerts" aria-pressed="${settings.alertsEnabled ? 'true' : 'false'}">
               ${settings.alertsEnabled ? '🔔 Chime On' : '🔕 Chime Off'}
             </button>
           </div>
+          <div class="bt-timer-hint">${
+            android
+              ? 'Opens Clock for lock-screen countdown &amp; loud alarm'
+              : 'Opens Clock for lock-screen countdown &amp; loud alarm on Android, or downloads a calendar alert here'
+          }</div>
         </section>
 
         <!-- 2. ONE-TAP DIAPER BUTTONS -->
@@ -2214,6 +2570,29 @@
       return;
     }
 
+    if (action === 'earlier-feed-duration') {
+      syncEarlierModalInputs();
+      const val = parseInt(btn.getAttribute('data-value'), 10);
+      if (!isNaN(val)) {
+        earlierFeedDraft.durationMin = earlierFeedDraft.durationMin === val ? null : val;
+        renderTracker();
+      }
+      return;
+    }
+
+    if (action === 'earlier-feed-tag') {
+      syncEarlierModalInputs();
+      const val = btn.getAttribute('data-value');
+      if (val) {
+        if (!Array.isArray(earlierFeedDraft.tags)) earlierFeedDraft.tags = [];
+        const idx = earlierFeedDraft.tags.indexOf(val);
+        if (idx === -1) earlierFeedDraft.tags.push(val);
+        else earlierFeedDraft.tags.splice(idx, 1);
+        renderTracker();
+      }
+      return;
+    }
+
     if (action === 'save-earlier-feed') {
       saveEarlierFeed();
       return;
@@ -2324,6 +2703,22 @@
       return;
     }
 
+    if (action === 'feed-duration') {
+      const scope = btn.getAttribute('data-scope');
+      const val = parseInt(btn.getAttribute('data-value'), 10);
+      if (isNaN(val)) return;
+      if (scope === 'post') {
+        const logs = loadLogs();
+        const item = logs.find((l) => l.id === recentFeedId);
+        if (!item) return;
+        updateRecentFeed({ durationMin: item.durationMin === val ? null : val });
+      } else {
+        feedDraft.durationMin = feedDraft.durationMin === val ? null : val;
+        renderTracker();
+      }
+      return;
+    }
+
     if (action === 'feed-tag') {
       const scope = btn.getAttribute('data-scope');
       const val = btn.getAttribute('data-value');
@@ -2374,6 +2769,11 @@
       const targetTs = !isNaN(tsAttr) ? tsAttr : Date.now() + settings.intervalMinutes * 60000;
       downloadNextFeedIcs(targetTs);
       showToast('📅 Calendar reminder downloaded');
+      return;
+    }
+
+    if (action === 'toggle-pin-notif') {
+      togglePinnedNotification();
       return;
     }
 
@@ -2484,6 +2884,16 @@
       return;
     }
 
+    if (action === 'edit-feed-duration') {
+      const val = parseInt(btn.getAttribute('data-value'), 10);
+      if (!isNaN(val)) {
+        mutateEditingEntry((entry) => {
+          entry.durationMin = entry.durationMin === val ? null : val;
+        });
+      }
+      return;
+    }
+
     if (action === 'edit-feed-tag') {
       mutateEditingEntry((entry) => {
         const val = btn.getAttribute('data-value');
@@ -2528,6 +2938,7 @@
         saveLogs(logs);
       }
       editingEntryId = null;
+      updatePinnedNotification();
       renderTracker();
       showToast('✓ Entry updated');
       return;
@@ -2582,7 +2993,8 @@
       side: earlierFeedDraft.method === 'breast' ? earlierFeedDraft.side || '' : '',
       oz: earlierFeedDraft.method === 'bottle' ? earlierFeedDraft.oz : null,
       bottleType: earlierFeedDraft.method === 'bottle' ? earlierFeedDraft.bottleType || 'Breast Milk' : '',
-      tags: [],
+      durationMin: typeof earlierFeedDraft.durationMin === 'number' ? earlierFeedDraft.durationMin : null,
+      tags: Array.isArray(earlierFeedDraft.tags) ? earlierFeedDraft.tags.slice() : [],
       note: (earlierFeedDraft.note || '').trim()
     };
 
@@ -2603,6 +3015,8 @@
     showEarlierFeedModal = false;
     earlierFeedDraft = createEmptyEarlierFeedDraft(30);
 
+    updatePinnedNotification();
+    ensurePinNotifTimer();
     renderTracker();
     showToast('🕐 Earlier feed logged for ' + formatTime(entry.ts));
   }
@@ -2683,10 +3097,13 @@
 
     renderTracker();
     startTick();
+    ensurePinNotifTimer();
   }
 
   function resetAll() {
     clearTick();
+    clearPinNotifTimer();
+    closePinnedNotification();
     try {
       localStorage.removeItem(LOGS_KEY);
       localStorage.removeItem(SETTINGS_KEY);
@@ -2708,8 +3125,12 @@
     }
   }
 
+  // Resume background 60s notification-shade refresh if previously pinned
+  ensurePinNotifTimer();
+
   window.BabyTracker = {
     render: render,
-    resetAll: resetAll
+    resetAll: resetAll,
+    getNextFeedInfo: getNextFeedInfo
   };
 })();
