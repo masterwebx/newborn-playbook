@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.4.0</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.5.0</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -615,9 +615,18 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '2.4.0';
+    const APP_VERSION = '2.5.0';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '2.5.0',
+        title: 'Real Lock-Screen Feed Alerts',
+        items: [
+          'Real Web Push lock-screen alerts powered by your sync server — alerts both phones even when locked or closed!',
+          'Replaced the broken Android Clock intent link with a working 1-tap Calendar Alert (.ics).',
+          'Added a Send Test Alert button so you can verify lock-screen notifications in 2 seconds.'
+        ]
+      },
       {
         version: '2.4.0',
         title: '1-Click Family Sync',

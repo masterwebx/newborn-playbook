@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baby-guide-v2.4.0';
+const CACHE_NAME = 'baby-guide-v2.5.0';
 
 const PRECACHE_URLS = [
   './',
@@ -89,6 +89,38 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() => caches.match(request))
+  );
+});
+
+self.addEventListener('push', (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json() || {};
+    } catch {
+      try {
+        const text = event.data.text();
+        payload = text ? { body: text } : {};
+      } catch {
+        payload = {};
+      }
+    }
+  }
+
+  const title = payload.title || 'Baby Guide';
+  const body = payload.body || 'Time to check in on baby.';
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      tag: payload.tag || 'baby-feed-due',
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [250, 120, 250, 120, 400],
+      data: { url: payload.url || './' }
+    })
   );
 });
 

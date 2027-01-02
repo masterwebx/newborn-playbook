@@ -56,6 +56,7 @@
   let recentFeedId = null; // recently logged feed eligible for quick-tagging
   let recentPoopId = null; // recently logged poop/both diaper eligible for quick-tagging
   let alertBannerText = null;
+  let pushBusy = false;
 
   // Draft pre-feed details (optional, never blocks 1-tap Fed Now)
   let feedDraft = createEmptyFeedDraft();
@@ -251,21 +252,6 @@
     const h = String(d.getHours()).padStart(2, '0');
     const min = String(d.getMinutes()).padStart(2, '0');
     return y + '-' + m + '-' + day + 'T' + h + ':' + min;
-  }
-
-  function isAndroidDevice() {
-    return /Android/i.test(navigator.userAgent || '');
-  }
-
-  function buildAndroidTimerIntentUrl(seconds) {
-    const secs = Math.max(60, Math.round(seconds));
-    return (
-      'intent:#Intent;action=android.intent.action.SET_TIMER;' +
-      'i.android.intent.extra.alarm.LENGTH=' +
-      secs +
-      ';S.android.intent.extra.alarm.MESSAGE=Next%20Baby%20Feed;' +
-      'B.android.intent.extra.alarm.SKIP_UI=false;end'
-    );
   }
 
   function formatIcsUtc(ts) {
@@ -1113,6 +1099,17 @@
         touch-action: manipulation;
       }
       .bt-timer-btn:hover { background: var(--surface-warm, #F4EDE2); }
+      .bt-timer-btn.is-on {
+        background: var(--sage, #38594D);
+        border-color: var(--sage, #38594D);
+        color: #FFFFFF;
+      }
+      .bt-timer-btn.is-on:hover { background: var(--sage-hover, #2C483E); }
+      .bt-timer-btn:disabled,
+      .bt-alert-toggle:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
 
       .bt-alert-toggle {
         flex: 0 1 auto;
@@ -1617,15 +1614,7 @@
     }
 
     if (timerBtn) {
-      const displayMins = Math.max(1, Math.round(timerSeconds / 60));
-      if (isAndroidDevice()) {
-        timerBtn.setAttribute('href', buildAndroidTimerIntentUrl(timerSeconds));
-        timerBtn.textContent = '⏰ Start Phone Clock Timer';
-      } else {
-        timerBtn.setAttribute('data-next-ts', String(nextFeedTs));
-        timerBtn.textContent =
-          '⏰ ' + formatIntervalLabel(displayMins) + ' Reminder (.ics)';
-      }
+      timerBtn.setAttribute('data-next-ts', String(nextFeedTs));
     }
   }
 
@@ -1794,22 +1783,65 @@
     }
   }
 
-  function toggleAlerts() {
-    const settings = loadSettings();
-    const nextState = !settings.alertsEnabled;
-    settings.alertsEnabled = nextState;
-    saveSettings(settings);
-
-    if (nextState) {
-      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-        Notification.requestPermission().catch(() => {});
-      }
-      playGentleChime();
-      showToast('🔔 In-app feed chime enabled');
-    } else {
-      showToast('🔕 In-app feed chime off');
+  function isPushAlertsEnabled() {
+    try {
+      return Boolean(window.FamilySync && typeof window.FamilySync.isPushEnabled === 'function' && window.FamilySync.isPushEnabled());
+    } catch (_) {
+      return false;
     }
+  }
+
+  async function togglePushAlerts() {
+    if (pushBusy) return;
+    if (!window.FamilySync || typeof window.FamilySync.enablePushAlerts !== 'function') {
+      showToast('Lock-screen alerts are not available');
+      return;
+    }
+    if (typeof window.FamilySync.isPushSupported === 'function' && !window.FamilySync.isPushSupported()) {
+      showToast('Lock-screen alerts are not supported in this browser');
+      return;
+    }
+
+    pushBusy = true;
     renderTracker();
+    let toastMsg = '';
+    try {
+      if (isPushAlertsEnabled()) {
+        await window.FamilySync.disablePushAlerts();
+        toastMsg = '🔕 Lock-Screen Alerts turned off';
+      } else {
+        await window.FamilySync.enablePushAlerts();
+        toastMsg = '🔔 Lock-Screen Alerts enabled!';
+      }
+    } catch (err) {
+      toastMsg = (err && err.message) || 'Could not update Lock-Screen Alerts';
+    } finally {
+      pushBusy = false;
+      renderTracker();
+      if (toastMsg) showToast(toastMsg);
+    }
+  }
+
+  async function handleSendTestPush() {
+    if (pushBusy) return;
+    if (!window.FamilySync || typeof window.FamilySync.sendTestPush !== 'function') {
+      showToast('Test alerts are not available');
+      return;
+    }
+
+    pushBusy = true;
+    renderTracker();
+    let toastMsg = '';
+    try {
+      await window.FamilySync.sendTestPush();
+      toastMsg = '🔔 Test alert sent! Check your notifications';
+    } catch (err) {
+      toastMsg = (err && err.message) || 'Could not send test alert';
+    } finally {
+      pushBusy = false;
+      renderTracker();
+      if (toastMsg) showToast(toastMsg);
+    }
   }
 
   function deleteEntry(id) {
@@ -2240,7 +2272,7 @@
       feedSubParts.push(stats24.totalOz + ' oz');
     }
 
-    const android = isAndroidDevice();
+    const pushEnabled = isPushAlertsEnabled();
     const babyName = getBabyName();
 
     activeContainer.innerHTML = `
@@ -2338,33 +2370,32 @@
               : ''
           }
 
-          <!-- 1-Tap Native Android Timer / iOS .ics + Pin Notification + In-App Alert -->
+          <!-- Lock-Screen Push Alerts, Calendar Reminder (.ics), and Notification Shade Pin -->
           <div class="bt-timer-row">
+            <button type="button" class="bt-timer-btn ${
+              pushEnabled ? 'is-on' : ''
+            }" data-action="toggle-push-alerts" aria-pressed="${pushEnabled ? 'true' : 'false'}" ${
+              pushBusy ? 'disabled' : ''
+            }>
+              ${pushEnabled ? '🔔 Lock-Screen Alerts: ON' : '🔔 Enable Lock-Screen Alerts'}
+            </button>
             ${
-              android
-                ? `<a id="bt-timer-btn" class="bt-timer-btn" href="${buildAndroidTimerIntentUrl(
-                    settings.intervalMinutes * 60
-                  )}">⏰ Start Phone Clock Timer</a>`
-                : `<button type="button" id="bt-timer-btn" class="bt-timer-btn" data-action="download-ics">⏰ ${formatIntervalLabel(
-                    settings.intervalMinutes
-                  )} Reminder (.ics)</button>`
+              pushEnabled
+                ? `<button type="button" class="bt-alert-toggle" data-action="send-test-push" ${
+                    pushBusy ? 'disabled' : ''
+                  }>Test Alert</button>`
+                : ''
             }
+            <button type="button" id="bt-timer-btn" class="bt-alert-toggle" data-action="download-ics">
+              📅 Calendar Alert (.ics)
+            </button>
             <button type="button" class="bt-alert-toggle ${
               settings.pinnedNotification ? 'is-on' : ''
             }" data-action="toggle-pin-notif" aria-pressed="${settings.pinnedNotification ? 'true' : 'false'}">
-              ${settings.pinnedNotification ? '📌 Timer Pinned' : '📌 Pin Timer Notification'}
-            </button>
-            <button type="button" class="bt-alert-toggle ${
-              settings.alertsEnabled ? 'is-on' : ''
-            }" data-action="toggle-alerts" aria-pressed="${settings.alertsEnabled ? 'true' : 'false'}">
-              ${settings.alertsEnabled ? '🔔 Chime On' : '🔕 Chime Off'}
+              ${settings.pinnedNotification ? '📌 Pinned to Shade' : '📌 Pin to Shade'}
             </button>
           </div>
-          <div class="bt-timer-hint">${
-            android
-              ? 'Opens Clock for lock-screen countdown &amp; loud alarm'
-              : 'Opens Clock for lock-screen countdown &amp; loud alarm on Android, or downloads a calendar alert here'
-          }</div>
+          <div class="bt-timer-hint">Lock-Screen Alerts fire even when your phone is locked or closed.</div>
         </section>
 
         <!-- 2. ONE-TAP DIAPER BUTTONS -->
@@ -2824,8 +2855,13 @@
       return;
     }
 
-    if (action === 'toggle-alerts') {
-      toggleAlerts();
+    if (action === 'toggle-push-alerts') {
+      togglePushAlerts();
+      return;
+    }
+
+    if (action === 'send-test-push') {
+      handleSendTestPush();
       return;
     }
 
