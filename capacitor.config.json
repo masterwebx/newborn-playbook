@@ -1,0 +1,8 @@
+{
+  "appId": "com.babyguide.app",
+  "appName": "Baby Guide",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

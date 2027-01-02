@@ -89,12 +89,61 @@
     };
   }
 
-  // ---------- Profile Helper ----------
+  // ---------- Profile & Native Alarm Helpers ----------
   function getBabyName() {
     try {
       return (window.FamilySync?.getProfile?.()?.babyName || '').trim();
     } catch (_) {
       return '';
+    }
+  }
+
+  function getNativeAlarm() {
+    return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FeedAlarm
+      ? window.Capacitor.Plugins.FeedAlarm
+      : null;
+  }
+
+  function syncNativeFeedAlarm() {
+    const nativeAlarm = getNativeAlarm();
+    if (!nativeAlarm) return;
+    const logs = loadLogs();
+    const settings = loadSettings();
+    const lastFeed = getLastFeed(logs);
+    if (!lastFeed) {
+      try {
+        nativeAlarm.cancelFeedAlarm?.().catch?.(() => {});
+      } catch (_) {}
+      return;
+    }
+    const nextFeedTs = lastFeed.ts + settings.intervalMinutes * 60 * 1000;
+    if (nextFeedTs > Date.now() && typeof nativeAlarm.scheduleFeedAlarm === 'function') {
+      const babyName = getBabyName();
+      try {
+        nativeAlarm
+          .scheduleFeedAlarm({
+            triggerAtMs: nextFeedTs,
+            title: babyName ? '🍼 Time to feed ' + babyName + '!' : '🍼 Time for next feed!',
+            body: 'Tap to open tracker and log the feed.'
+          })
+          ?.catch?.(() => {});
+      } catch (_) {}
+    }
+  }
+
+  async function handleStopNativeAlarm() {
+    const nativeAlarm = getNativeAlarm();
+    if (!nativeAlarm) return;
+    try {
+      if (typeof nativeAlarm.stopRinging === 'function') {
+        await nativeAlarm.stopRinging();
+      }
+      if (typeof nativeAlarm.cancelFeedAlarm === 'function') {
+        await nativeAlarm.cancelFeedAlarm();
+      }
+      showToast('🔕 Alarm stopped & cancelled');
+    } catch (_) {
+      showToast('Could not cancel native alarm');
     }
   }
 
@@ -1655,6 +1704,7 @@
 
     updatePinnedNotification();
     ensurePinNotifTimer();
+    syncNativeFeedAlarm();
     renderTracker();
     showToast('🍼 Feed logged at ' + formatTime(entry.ts));
   }
@@ -1717,6 +1767,7 @@
     saveSettings(settings);
     openCustomInterval = false;
     updatePinnedNotification();
+    syncNativeFeedAlarm();
     renderTracker();
     showToast('Feed interval set to ' + formatIntervalLabel(clean));
   }
@@ -1851,6 +1902,7 @@
     if (recentPoopId === id) recentPoopId = null;
     if (editingEntryId === id) editingEntryId = null;
     updatePinnedNotification();
+    syncNativeFeedAlarm();
     renderTracker();
     showToast('Entry deleted');
   }
@@ -2273,6 +2325,7 @@
     }
 
     const pushEnabled = isPushAlertsEnabled();
+    const nativeAlarm = getNativeAlarm();
     const babyName = getBabyName();
 
     activeContainer.innerHTML = `
@@ -2372,6 +2425,11 @@
 
           <!-- Lock-Screen Push Alerts, Calendar Reminder (.ics), and Notification Shade Pin -->
           <div class="bt-timer-row">
+            ${
+              nativeAlarm
+                ? `<button type="button" class="bt-timer-btn is-on" data-action="stop-native-alarm">🔕 Stop Ringing / Cancel Alarm</button>`
+                : ''
+            }
             <button type="button" class="bt-timer-btn ${
               pushEnabled ? 'is-on' : ''
             }" data-action="toggle-push-alerts" aria-pressed="${pushEnabled ? 'true' : 'false'}" ${
@@ -2395,7 +2453,11 @@
               ${settings.pinnedNotification ? '📌 Pinned to Shade' : '📌 Pin to Shade'}
             </button>
           </div>
-          <div class="bt-timer-hint">Lock-Screen Alerts fire even when your phone is locked or closed.</div>
+          <div class="bt-timer-hint">${
+            nativeAlarm
+              ? '✅ Native Android Alarm &amp; Lock-Screen Countdown active'
+              : 'Lock-Screen Alerts fire even when your phone is locked or closed.'
+          }</div>
         </section>
 
         <!-- 2. ONE-TAP DIAPER BUTTONS -->
@@ -2850,6 +2912,11 @@
       return;
     }
 
+    if (action === 'stop-native-alarm') {
+      handleStopNativeAlarm();
+      return;
+    }
+
     if (action === 'toggle-pin-notif') {
       togglePinnedNotification();
       return;
@@ -3023,6 +3090,7 @@
       }
       editingEntryId = null;
       updatePinnedNotification();
+      syncNativeFeedAlarm();
       renderTracker();
       showToast('✓ Entry updated');
       return;
@@ -3102,6 +3170,7 @@
 
     updatePinnedNotification();
     ensurePinNotifTimer();
+    syncNativeFeedAlarm();
     renderTracker();
     showToast('🕐 Earlier feed logged for ' + formatTime(entry.ts));
   }
@@ -3192,6 +3261,9 @@
     clearPinNotifTimer();
     closePinnedNotification();
     try {
+      getNativeAlarm()?.cancelFeedAlarm?.().catch(() => {});
+    } catch (_) {}
+    try {
       localStorage.removeItem(LOGS_KEY);
       localStorage.removeItem(SETTINGS_KEY);
     } catch (_) {}
@@ -3217,6 +3289,7 @@
     try {
       updatePinnedNotification();
       ensurePinNotifTimer();
+      syncNativeFeedAlarm();
       if (activeContainer && document.body.contains(activeContainer)) {
         renderTracker();
       }

@@ -1,0 +1,113 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'app.css'
+      - 'tracker.js'
+      - 'sync.js'
+      - 'tips-data.js'
+      - 'sw.js'
+      - 'manifest.json'
+      - 'icons/**'
+      - 'android/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Node dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Sync Capacitor Android project
+        run: npm run cap:sync
+
+      - name: Configure Android release signing
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=${ANDROID_KEY_ALIAS:-babyguide}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
+            echo "Configured release signing keystore at $KEYSTORE_PATH"
+          else
+            echo "ANDROID_KEYSTORE_B64 not set; falling back to default Gradle signing."
+          fi
+
+      - name: Build Android release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          cd ..
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release.apk baby-guide.apk
+          elif [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk baby-guide.apk
+          else
+            echo "ERROR: Release APK not found!"
+            ls -la android/app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          ls -lh baby-guide.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VER=$(grep -oE "APP_VERSION\s*=\s*'[^']+'" index.html | head -n1 | sed -E "s/.*'([^']+)'.*/\1/")
+          VER="${VER:-3.0.0}"
+          NOTES="Latest signed Android APK for Welcome Home, Baby (v${VER}). Download and tap to install or update in-place."
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest baby-guide.apk --clobber
+            gh release edit android-latest \
+              --latest \
+              --title "Baby Guide Android App (v${VER})" \
+              --notes "$NOTES"
+          else
+            gh release create android-latest baby-guide.apk \
+              --latest \
+              --title "Baby Guide Android App (v${VER})" \
+              --notes "$NOTES"
+          fi

@@ -937,6 +937,13 @@
     }
   }
 
+  // ---------- Native Android Alarm Bridge ----------
+  function getNativeAlarm() {
+    return global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.FeedAlarm
+      ? global.Capacitor.Plugins.FeedAlarm
+      : null;
+  }
+
   // ---------- Reset ----------
   function resetAll() {
     removeKey(PROFILE_KEY);
@@ -966,6 +973,7 @@
     enablePushAlerts: enablePushAlerts,
     disablePushAlerts: disablePushAlerts,
     sendTestPush: sendTestPush,
+    getNativeAlarm: getNativeAlarm,
     resetAll: resetAll
   };
 })(typeof window !== 'undefined' ? window : globalThis);

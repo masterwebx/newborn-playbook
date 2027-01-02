@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.5.2</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v3.0.0</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -166,6 +166,25 @@
 
         <section class="settings-card">
           <div class="settings-card-head">
+            <h3>🤖 Android App (.apk)</h3>
+          </div>
+          <div id="androidAppWebView">
+            <p class="settings-desc">Install the native Android app for a real continuous ringing alarm and an always-on live countdown on your lock screen.</p>
+            <div class="settings-actions">
+              <a class="btn btn-primary" href="https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide.apk" style="width:100%;text-align:center;text-decoration:none">🤖 Download Android App (.apk)</a>
+            </div>
+            <p style="margin:8px 0 0;font-size:0.78rem;color:var(--ink-muted)">First install: allow 'Install unknown apps' once. Future updates install in-place.</p>
+          </div>
+          <div id="androidAppNativeView" hidden>
+            <p class="settings-desc">✅ Running Native Android App (v3.0.0)</p>
+            <div class="settings-actions">
+              <a class="btn btn-primary" href="https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide.apk" style="width:100%;text-align:center;text-decoration:none">⬆️ Download Latest .apk Update</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card-head">
             <h3>🔔 Test Lock-Screen Alarm</h3>
           </div>
           <p class="settings-desc">Verify instant alerts while unlocked, or test a 15-second lock-screen alarm.</p>
@@ -175,6 +194,7 @@
           </div>
           <div id="pushDiagLine" style="margin-top:8px;font-size:0.78rem;color:var(--ink-muted)">Permission: checking · SW: checking</div>
           <div id="testAlarmStatus" style="margin-top:6px;font-size:0.86rem;color:var(--ink-muted)"></div>
+          <button class="btn" id="stopTestAlarmBtn" type="button" hidden style="margin-top:8px;width:100%">🔕 Stop Test Alarm</button>
         </section>
       </div>
     </div>
@@ -628,9 +648,18 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '2.5.2';
+    const APP_VERSION = '3.0.0';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '3.0.0',
+        title: 'Native Android App (.apk) with Real Continuous Alarm',
+        items: [
+          'Download the native Android app (.apk) right from Settings!',
+          'Real continuous ringing alarm + always-on live countdown notification on your Android lock screen.',
+          'Auto-built via GitHub Actions so updates install smoothly in-place.'
+        ]
+      },
       {
         version: '2.5.2',
         title: 'High-Priority Lock-Screen Alarms Fix',
@@ -1502,8 +1531,11 @@
     const syncAdvancedDetails = document.getElementById('syncAdvancedDetails');
     const testAlarmNowBtn = document.getElementById('testAlarmNowBtn');
     const testAlarm15sBtn = document.getElementById('testAlarm15sBtn');
+    const stopTestAlarmBtn = document.getElementById('stopTestAlarmBtn');
     const pushDiagLine = document.getElementById('pushDiagLine');
     const testAlarmStatus = document.getElementById('testAlarmStatus');
+    const androidAppWebView = document.getElementById('androidAppWebView');
+    const androidAppNativeView = document.getElementById('androidAppNativeView');
     const appToast = document.getElementById('appToast');
     let appToastTimer = null;
     let testAlarmTimer = null;
@@ -1613,6 +1645,10 @@
 
     async function updatePushDiagLine() {
       if (!pushDiagLine) return;
+      if (window.Capacitor?.Plugins?.FeedAlarm) {
+        pushDiagLine.textContent = 'Native Android App · FeedAlarm: ready';
+        return;
+      }
       const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
       let swState = 'unsupported';
       if ('serviceWorker' in navigator) {
@@ -1630,6 +1666,12 @@
       pushDiagLine.textContent = `Permission: ${perm} · SW: ${swState}`;
     }
 
+    function updateAndroidAppCard() {
+      const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+      if (androidAppWebView) androidAppWebView.hidden = isNative;
+      if (androidAppNativeView) androidAppNativeView.hidden = !isNative;
+    }
+
     function openSettingsModal() {
       const profile = window.FamilySync?.getProfile?.() || { babyName: '' };
       const cfg = window.FamilySync?.getSyncConfig?.() || { dbUrl: '', roomCode: '' };
@@ -1642,6 +1684,7 @@
       if (syncAdvancedDetails) syncAdvancedDetails.open = false;
       setSyncFeedback('');
       updateSyncStatusBadge();
+      updateAndroidAppCard();
       updatePushDiagLine();
       if (settingsModal) settingsModal.classList.add('open');
     }
@@ -1806,8 +1849,83 @@
       });
     }
 
+    if (stopTestAlarmBtn) {
+      stopTestAlarmBtn.addEventListener('click', async () => {
+        if (testAlarmTimer) {
+          clearInterval(testAlarmTimer);
+          testAlarmTimer = null;
+        }
+        try {
+          if (window.Capacitor?.Plugins?.FeedAlarm?.stopRinging) {
+            await window.Capacitor.Plugins.FeedAlarm.stopRinging();
+          }
+          if (window.Capacitor?.Plugins?.FeedAlarm?.cancelFeedAlarm) {
+            await window.Capacitor.Plugins.FeedAlarm.cancelFeedAlarm();
+          }
+          if (testAlarmStatus) {
+            testAlarmStatus.textContent = '🔕 Test alarm stopped & cancelled.';
+          }
+        } catch (err) {
+          if (testAlarmStatus) {
+            testAlarmStatus.textContent = `⚠️ ${err && err.message ? err.message : 'Could not stop test alarm.'}`;
+          }
+        } finally {
+          stopTestAlarmBtn.hidden = true;
+          setTestAlarmButtonsDisabled(false);
+        }
+      });
+    }
+
     if (testAlarm15sBtn) {
       testAlarm15sBtn.addEventListener('click', async () => {
+        const nativeFeedAlarm = window.Capacitor?.Plugins?.FeedAlarm;
+        if (nativeFeedAlarm) {
+          if (testAlarmTimer) {
+            clearInterval(testAlarmTimer);
+            testAlarmTimer = null;
+          }
+          setTestAlarmButtonsDisabled(true);
+          if (testAlarmStatus) testAlarmStatus.textContent = '⏳ Scheduling native 15s test alarm...';
+          try {
+            await nativeFeedAlarm.scheduleFeedAlarm({
+              triggerAtMs: Date.now() + 15000,
+              title: '🍼 Test Feed Alarm!',
+              body: 'Your 15-second native Android alarm worked!'
+            });
+            if (stopTestAlarmBtn) stopTestAlarmBtn.hidden = false;
+            let remaining = 15;
+            if (testAlarmStatus) {
+              testAlarmStatus.textContent = `🔒 Lock your phone now! Native alarm ringing in ${remaining}s...`;
+            }
+            testAlarmTimer = setInterval(() => {
+              remaining -= 1;
+              if (remaining > 0) {
+                if (testAlarmStatus) {
+                  testAlarmStatus.textContent = `🔒 Lock your phone now! Native alarm ringing in ${remaining}s...`;
+                }
+              } else {
+                clearInterval(testAlarmTimer);
+                testAlarmTimer = null;
+                if (testAlarmStatus) {
+                  testAlarmStatus.textContent = '🔔 Native alarm should be ringing! Tap Stop Test Alarm below to silence.';
+                }
+                setTestAlarmButtonsDisabled(false);
+              }
+            }, 1000);
+          } catch (err) {
+            if (testAlarmTimer) {
+              clearInterval(testAlarmTimer);
+              testAlarmTimer = null;
+            }
+            if (stopTestAlarmBtn) stopTestAlarmBtn.hidden = true;
+            if (testAlarmStatus) {
+              testAlarmStatus.textContent = `⚠️ ${err && err.message ? err.message : 'Could not schedule native test alarm.'}`;
+            }
+            setTestAlarmButtonsDisabled(false);
+          }
+          return;
+        }
+
         if (!window.FamilySync?.sendTestPush) {
           if (testAlarmStatus) testAlarmStatus.textContent = '⚠️ Push module is not loaded yet.';
           return;
