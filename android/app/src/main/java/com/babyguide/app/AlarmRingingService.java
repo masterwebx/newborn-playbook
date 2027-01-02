@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -16,6 +18,8 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
@@ -36,10 +40,15 @@ public class AlarmRingingService extends Service {
 
     private static final int STOP_ACTION_REQ = 4120;
     private static final int TAP_OPEN_REQ = 4121;
+    private static final int FULL_SCREEN_OPEN_REQ = 4122;
     private static final long MAX_RING_DURATION_MS = 3L * 60L * 1000L;
+    private static final long WAKE_LOCK_TIMEOUT_MS = 210_000L; // 3.5 minutes max safety cap
 
     private MediaPlayer mediaPlayer;
     private Vibrator vibrator;
+    private PowerManager.WakeLock wakeLock;
+    private AudioManager audioManager;
+    private Object audioFocusRequest;
     private Handler autoStopHandler;
     private Runnable autoStopRunnable;
 
@@ -80,6 +89,8 @@ public class AlarmRingingService extends Service {
             body = "Time for baby's next feed!";
         }
 
+        acquireWakeLock();
+
         Notification notification = buildNotification(title, body);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
@@ -117,7 +128,9 @@ public class AlarmRingingService extends Service {
             autoStopHandler.removeCallbacks(autoStopRunnable);
         }
         releaseMediaPlayer();
+        abandonAlarmAudioFocus();
         stopVibration();
+        releaseWakeLock();
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }
@@ -127,9 +140,40 @@ public class AlarmRingingService extends Service {
             autoStopHandler.removeCallbacks(autoStopRunnable);
         }
         releaseMediaPlayer();
+        abandonAlarmAudioFocus();
         stopVibration();
+        releaseWakeLock();
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         stopSelf();
+    }
+
+    private void acquireWakeLock() {
+        try {
+            if (wakeLock == null) {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                if (pm != null) {
+                    wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BabyGuide:AlarmRingingService");
+                    wakeLock.setReferenceCounted(false);
+                }
+            }
+            if (wakeLock != null) {
+                wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to acquire AlarmRingingService WakeLock", e);
+        }
+    }
+
+    private void releaseWakeLock() {
+        if (wakeLock != null) {
+            try {
+                if (wakeLock.isHeld()) {
+                    wakeLock.release();
+                }
+            } catch (Exception ignored) {
+            }
+            wakeLock = null;
+        }
     }
 
     private void createNotificationChannel() {
@@ -171,6 +215,16 @@ public class AlarmRingingService extends Service {
             this, TAP_OPEN_REQ, tapOpenIntent, piFlags
         );
 
+        Intent fullScreenOpenIntent = new Intent(this, MainActivity.class);
+        fullScreenOpenIntent.setFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+        );
+        PendingIntent openPendingIntent = PendingIntent.getActivity(
+            this, FULL_SCREEN_OPEN_REQ, fullScreenOpenIntent, piFlags
+        );
+
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle(title)
@@ -181,8 +235,55 @@ public class AlarmRingingService extends Service {
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(tapOpenPendingIntent)
+            .setFullScreenIntent(openPendingIntent, true)
             .addAction(android.R.drawable.ic_menu_close_clear_cancel, "\uD83D\uDD15 Stop Alarm", stopOnlyPendingIntent)
             .build();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void requestAlarmAudioFocus(AudioAttributes attrs) {
+        try {
+            if (audioManager == null) {
+                audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            }
+            if (audioManager == null) {
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                AudioFocusRequest req = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(attrs)
+                    .setWillPauseWhenDucked(false)
+                    .build();
+                audioFocusRequest = req;
+                audioManager.requestAudioFocus(req);
+            } else {
+                audioManager.requestAudioFocus(
+                    null,
+                    AudioManager.STREAM_ALARM,
+                    AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+                );
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to request alarm audio focus", e);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void abandonAlarmAudioFocus() {
+        try {
+            if (audioManager == null) {
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (audioFocusRequest instanceof AudioFocusRequest) {
+                    audioManager.abandonAudioFocusRequest((AudioFocusRequest) audioFocusRequest);
+                }
+                audioFocusRequest = null;
+            } else {
+                audioManager.abandonAudioFocus(null);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void startAlarmSound() {
@@ -197,6 +298,8 @@ public class AlarmRingingService extends Service {
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
 
+        requestAlarmAudioFocus(attrs);
+
         for (int type : ringtoneTypes) {
             Uri alarmUri = RingtoneManager.getDefaultUri(type);
             if (alarmUri == null) {
@@ -204,6 +307,7 @@ public class AlarmRingingService extends Service {
             }
             try {
                 mediaPlayer = new MediaPlayer();
+                mediaPlayer.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
                 mediaPlayer.setAudioAttributes(attrs);
                 mediaPlayer.setDataSource(this, alarmUri);
                 mediaPlayer.setLooping(true);
@@ -253,8 +357,19 @@ public class AlarmRingingService extends Service {
                 return;
             }
             long[] pattern = new long[] { 0, 800, 400, 800, 800 };
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                VibrationEffect effect = VibrationEffect.createWaveform(pattern, 0);
+                VibrationAttributes vibAttrs = new VibrationAttributes.Builder()
+                    .setUsage(VibrationAttributes.USAGE_ALARM)
+                    .build();
+                vibrator.vibrate(effect, vibAttrs);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                VibrationEffect effect = VibrationEffect.createWaveform(pattern, 0);
+                AudioAttributes vibAudioAttrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+                vibrator.vibrate(effect, vibAudioAttrs);
             } else {
                 vibrator.vibrate(pattern, 0);
             }

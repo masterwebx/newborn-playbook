@@ -5,7 +5,6 @@
   const SYNC_CONFIG_KEY = 'newborn_playbook_sync_v1';
   const DELETED_KEY = 'newborn_playbook_deleted_v1';
   const SYNC_META_KEY = 'newborn_playbook_sync_meta_v1';
-  const PUSH_ENABLED_KEY = 'newborn_playbook_push_v1';
   const TRACKER_LOGS_KEY = 'baby_tracker_logs_v1';
   const TRACKER_SETTINGS_KEY = 'baby_tracker_settings_v1';
   const CHECKLIST_KEY = 'newborn_playbook_checklist_v2';
@@ -837,189 +836,6 @@
     return true;
   }
 
-  // ---------- Web Push Alerts ----------
-  function urlBase64ToUint8Array(base64String) {
-    const str = String(base64String || '');
-    const padding = '='.repeat((4 - (str.length % 4)) % 4);
-    const base64 = (str + padding).replace(/-/g, '+').replace(/_/g, '/');
-    const rawData = global.atob(base64);
-    const outputArray = new Uint8Array(rawData.length);
-    for (let i = 0; i < rawData.length; i++) {
-      outputArray[i] = rawData.charCodeAt(i);
-    }
-    return outputArray;
-  }
-
-  function isPushSupported() {
-    return (
-      typeof global.navigator !== 'undefined' &&
-      'serviceWorker' in global.navigator &&
-      'PushManager' in global &&
-      'Notification' in global
-    );
-  }
-
-  function isPushEnabled() {
-    try {
-      return Boolean(global.localStorage && global.localStorage.getItem(PUSH_ENABLED_KEY) === 'true');
-    } catch (_) {
-      return false;
-    }
-  }
-
-  async function enablePushAlerts() {
-    if (!isPushSupported()) {
-      throw new Error('Lock-screen alerts are not supported in this browser.');
-    }
-
-    let cfg = getSyncConfig();
-    if (!cfg.dbUrl || !cfg.roomCode) {
-      startOneClickSync();
-      cfg = getSyncConfig();
-    }
-    if (!cfg.dbUrl || !cfg.roomCode) {
-      throw new Error('Could not configure sync room for push alerts.');
-    }
-
-    let permission = global.Notification.permission;
-    if (permission !== 'granted') {
-      permission = await global.Notification.requestPermission();
-    }
-    if (permission !== 'granted' || global.Notification.permission !== 'granted') {
-      throw new Error('Notification permission denied. Please allow notifications in browser settings.');
-    }
-
-    const keyRes = await fetch(cfg.dbUrl + '/vapid-public-key', { cache: 'no-store' });
-    if (!keyRes.ok) {
-      throw new Error('Failed to fetch push key (HTTP ' + keyRes.status + ').');
-    }
-    const keyData = await keyRes.json();
-    const publicKey = keyData && keyData.publicKey;
-    if (!publicKey || typeof publicKey !== 'string') {
-      throw new Error('Push server did not return a valid VAPID public key.');
-    }
-
-    const applicationServerKey = urlBase64ToUint8Array(publicKey);
-    const reg = await global.navigator.serviceWorker.ready;
-    if (!reg || !reg.pushManager) {
-      throw new Error('Service worker push manager is not available.');
-    }
-    if (typeof reg.update === 'function') {
-      await reg.update().catch(() => {});
-    }
-
-    let sub = await reg.pushManager.getSubscription();
-    if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: applicationServerKey
-      });
-    }
-
-    const subEndpoint = cfg.dbUrl + '/rooms/' + encodeURIComponent(cfg.roomCode) + '/subscribe';
-    const subRes = await fetch(subEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON() })
-    });
-    if (!subRes.ok) {
-      throw new Error('Failed to register push subscription (HTTP ' + subRes.status + ').');
-    }
-
-    try {
-      if (global.localStorage) {
-        global.localStorage.setItem(PUSH_ENABLED_KEY, 'true');
-      }
-    } catch (_) {}
-
-    await pushState({});
-    return { ok: true };
-  }
-
-  async function disablePushAlerts() {
-    const cfg = getSyncConfig();
-    if (typeof global.navigator !== 'undefined' && 'serviceWorker' in global.navigator) {
-      try {
-        const reg = await global.navigator.serviceWorker.ready;
-        const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
-        if (sub) {
-          const endpoint = sub.endpoint;
-          try {
-            await sub.unsubscribe();
-          } catch (_) {}
-          if (cfg.dbUrl && cfg.roomCode && endpoint) {
-            const unsubUrl = cfg.dbUrl + '/rooms/' + encodeURIComponent(cfg.roomCode) + '/unsubscribe';
-            try {
-              await fetch(unsubUrl, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ endpoint: endpoint })
-              });
-            } catch (_) {}
-          }
-        }
-      } catch (_) {}
-    }
-
-    removeKey(PUSH_ENABLED_KEY);
-    return { ok: true };
-  }
-
-  async function sendTestPush(delaySeconds = 0) {
-    if (!isPushSupported()) {
-      throw new Error('Lock-screen alerts are not supported in this browser.');
-    }
-
-    let cfg = getSyncConfig();
-    let reg = await global.navigator.serviceWorker.ready;
-    if (reg && typeof reg.update === 'function') {
-      await reg.update().catch(() => {});
-    }
-    let sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
-
-    if (global.Notification.permission !== 'granted' || !isPushEnabled() || !cfg.dbUrl || !cfg.roomCode || !sub) {
-      await enablePushAlerts();
-      cfg = getSyncConfig();
-      reg = await global.navigator.serviceWorker.ready;
-      if (reg && typeof reg.update === 'function') {
-        await reg.update().catch(() => {});
-      }
-      sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
-    }
-
-    if (global.Notification.permission !== 'granted') {
-      throw new Error('Notification permission denied. Please allow notifications in browser settings.');
-    }
-
-    if (!cfg.dbUrl || !cfg.roomCode) {
-      throw new Error('Could not configure sync room for push alerts.');
-    }
-    if (!sub) {
-      throw new Error('No active push subscription. Please allow notifications and try again.');
-    }
-
-    const delay = Number(delaySeconds) || 0;
-    const testUrl = cfg.dbUrl + '/rooms/' + encodeURIComponent(cfg.roomCode) + '/test-push';
-    const res = await fetch(testUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON(), delaySeconds: delay })
-    });
-    if (!res.ok) {
-      let errMsg = 'Test alert failed (HTTP ' + res.status + ').';
-      try {
-        const errData = await res.json();
-        if (errData && errData.error) errMsg = errData.error;
-      } catch (_) {}
-      throw new Error(errMsg);
-    }
-    try {
-      return await res.json();
-    } catch (_) {
-      return { ok: true };
-    }
-  }
-
   // ---------- Native Android Alarm Bridge ----------
   function getNativeAlarm() {
     return global.Capacitor && global.Capacitor.Plugins && global.Capacitor.Plugins.FeedAlarm
@@ -1032,7 +848,6 @@
     removeKey(PROFILE_KEY);
     removeKey(DELETED_KEY);
     removeKey(SYNC_META_KEY);
-    removeKey(PUSH_ENABLED_KEY);
     dispatch('newborn-profile-changed', { babyName: '' });
   }
 
@@ -1052,11 +867,6 @@
     pushState: pushState,
     pullAndMerge: pullAndMerge,
     startListening: startListening,
-    isPushSupported: isPushSupported,
-    isPushEnabled: isPushEnabled,
-    enablePushAlerts: enablePushAlerts,
-    disablePushAlerts: disablePushAlerts,
-    sendTestPush: sendTestPush,
     getNativeAlarm: getNativeAlarm,
     resetAll: resetAll
   };

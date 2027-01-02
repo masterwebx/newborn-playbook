@@ -56,7 +56,8 @@
   let recentFeedId = null; // recently logged feed eligible for quick-tagging
   let recentPoopId = null; // recently logged poop/both diaper eligible for quick-tagging
   let alertBannerText = null;
-  let pushBusy = false;
+  let lastNativeAlarmSyncKey = null;
+  let lastNativeAlarmSyncAt = 0;
 
   // Draft pre-feed details (optional, never blocks 1-tap Fed Now)
   let feedDraft = createEmptyFeedDraft();
@@ -104,30 +105,57 @@
       : null;
   }
 
-  function syncNativeFeedAlarm() {
+  function syncNativeFeedAlarm(force) {
     const nativeAlarm = getNativeAlarm();
     if (!nativeAlarm) return;
     const logs = loadLogs();
     const settings = loadSettings();
     const lastFeed = getLastFeed(logs);
-    if (!lastFeed) {
-      try {
-        nativeAlarm.cancelFeedAlarm?.().catch?.(() => {});
-      } catch (_) {}
+    const now = Date.now();
+    const nextFeedTs = lastFeed ? lastFeed.ts + settings.intervalMinutes * 60 * 1000 : 0;
+    const babyName = getBabyName();
+    const syncKey = lastFeed && nextFeedTs > now ? nextFeedTs + '|' + babyName : 'cancel';
+
+    if (!force && syncKey === lastNativeAlarmSyncKey && now - lastNativeAlarmSyncAt < 2000) {
       return;
     }
-    const nextFeedTs = lastFeed.ts + settings.intervalMinutes * 60 * 1000;
-    if (nextFeedTs > Date.now() && typeof nativeAlarm.scheduleFeedAlarm === 'function') {
-      const babyName = getBabyName();
+    lastNativeAlarmSyncKey = syncKey;
+    lastNativeAlarmSyncAt = now;
+
+    if (!lastFeed || nextFeedTs <= now) {
+      if (typeof nativeAlarm.cancelFeedAlarm === 'function') {
+        try {
+          const p = nativeAlarm.cancelFeedAlarm();
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => {
+              console.error('[BabyTracker] cancelFeedAlarm failed:', err);
+            });
+          }
+        } catch (err) {
+          console.error('[BabyTracker] cancelFeedAlarm error:', err);
+        }
+      }
+      return;
+    }
+
+    if (typeof nativeAlarm.scheduleFeedAlarm === 'function') {
+      const title = babyName ? '🍼 Time to feed ' + babyName + '!' : '🍼 Time for next feed!';
+      const body = 'Tap to open tracker and log the feed.';
       try {
-        nativeAlarm
-          .scheduleFeedAlarm({
-            triggerAtMs: nextFeedTs,
-            title: babyName ? '🍼 Time to feed ' + babyName + '!' : '🍼 Time for next feed!',
-            body: 'Tap to open tracker and log the feed.'
-          })
-          ?.catch?.(() => {});
-      } catch (_) {}
+        const p = nativeAlarm.scheduleFeedAlarm({
+          triggerAtMs: nextFeedTs,
+          title: title,
+          body: body,
+          isTest: false
+        });
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            console.error('[BabyTracker] scheduleFeedAlarm failed:', err);
+          });
+        }
+      } catch (err) {
+        console.error('[BabyTracker] scheduleFeedAlarm error:', err);
+      }
     }
   }
 
@@ -141,8 +169,11 @@
       if (typeof nativeAlarm.cancelFeedAlarm === 'function') {
         await nativeAlarm.cancelFeedAlarm();
       }
+      lastNativeAlarmSyncKey = 'cancel';
+      lastNativeAlarmSyncAt = Date.now();
       showToast('🔕 Alarm stopped & cancelled');
-    } catch (_) {
+    } catch (err) {
+      console.error('[BabyTracker] handleStopNativeAlarm error:', err);
       showToast('Could not cancel native alarm');
     }
   }
@@ -1834,67 +1865,6 @@
     }
   }
 
-  function isPushAlertsEnabled() {
-    try {
-      return Boolean(window.FamilySync && typeof window.FamilySync.isPushEnabled === 'function' && window.FamilySync.isPushEnabled());
-    } catch (_) {
-      return false;
-    }
-  }
-
-  async function togglePushAlerts() {
-    if (pushBusy) return;
-    if (!window.FamilySync || typeof window.FamilySync.enablePushAlerts !== 'function') {
-      showToast('Lock-screen alerts are not available');
-      return;
-    }
-    if (typeof window.FamilySync.isPushSupported === 'function' && !window.FamilySync.isPushSupported()) {
-      showToast('Lock-screen alerts are not supported in this browser');
-      return;
-    }
-
-    pushBusy = true;
-    renderTracker();
-    let toastMsg = '';
-    try {
-      if (isPushAlertsEnabled()) {
-        await window.FamilySync.disablePushAlerts();
-        toastMsg = '🔕 Lock-Screen Alerts turned off';
-      } else {
-        await window.FamilySync.enablePushAlerts();
-        toastMsg = '🔔 Lock-Screen Alerts enabled!';
-      }
-    } catch (err) {
-      toastMsg = (err && err.message) || 'Could not update Lock-Screen Alerts';
-    } finally {
-      pushBusy = false;
-      renderTracker();
-      if (toastMsg) showToast(toastMsg);
-    }
-  }
-
-  async function handleSendTestPush() {
-    if (pushBusy) return;
-    if (!window.FamilySync || typeof window.FamilySync.sendTestPush !== 'function') {
-      showToast('Test alerts are not available');
-      return;
-    }
-
-    pushBusy = true;
-    renderTracker();
-    let toastMsg = '';
-    try {
-      await window.FamilySync.sendTestPush();
-      toastMsg = '🔔 Test alert sent! Check your notifications';
-    } catch (err) {
-      toastMsg = (err && err.message) || 'Could not send test alert';
-    } finally {
-      pushBusy = false;
-      renderTracker();
-      if (toastMsg) showToast(toastMsg);
-    }
-  }
-
   function deleteEntry(id) {
     const logs = loadLogs().filter((l) => l.id !== id);
     saveLogs(logs, id);
@@ -2324,7 +2294,6 @@
       feedSubParts.push(stats24.totalOz + ' oz');
     }
 
-    const pushEnabled = isPushAlertsEnabled();
     const nativeAlarm = getNativeAlarm();
     const babyName = getBabyName();
 
@@ -2423,7 +2392,7 @@
               : ''
           }
 
-          <!-- Lock-Screen Push Alerts, Calendar Reminder (.ics), and Notification Shade Pin -->
+          <!-- Native Android Alarm & Calendar Reminder (.ics) -->
           <div class="bt-timer-row">
             ${
               nativeAlarm
@@ -2431,34 +2400,15 @@
             <button type="button" id="bt-timer-btn" class="bt-alert-toggle" data-action="download-ics">
               📅 Calendar Alert (.ics)
             </button>`
-                : `<button type="button" class="bt-timer-btn ${
-                    pushEnabled ? 'is-on' : ''
-                  }" data-action="toggle-push-alerts" aria-pressed="${pushEnabled ? 'true' : 'false'}" ${
-                    pushBusy ? 'disabled' : ''
-                  }>
-              ${pushEnabled ? '🔔 Lock-Screen Alerts: ON' : '🔔 Enable Lock-Screen Alerts'}
-            </button>
-            ${
-              pushEnabled
-                ? `<button type="button" class="bt-alert-toggle" data-action="send-test-push" ${
-                    pushBusy ? 'disabled' : ''
-                  }>Test Alert</button>`
-                : ''
-            }
-            <button type="button" id="bt-timer-btn" class="bt-alert-toggle" data-action="download-ics">
+                : `<button type="button" id="bt-timer-btn" class="bt-alert-toggle" data-action="download-ics">
               📅 Calendar Alert (.ics)
-            </button>
-            <button type="button" class="bt-alert-toggle ${
-              settings.pinnedNotification ? 'is-on' : ''
-            }" data-action="toggle-pin-notif" aria-pressed="${settings.pinnedNotification ? 'true' : 'false'}">
-              ${settings.pinnedNotification ? '📌 Pinned to Shade' : '📌 Pin to Shade'}
             </button>`
             }
           </div>
           <div class="bt-timer-hint">${
             nativeAlarm
               ? '✅ Native Android Alarm &amp; Lock-Screen Countdown active'
-              : 'Lock-Screen Alerts fire even when your phone is locked or closed.'
+              : 'For continuous lock-screen alarms &amp; live countdown, download the Android App in ⚙️ Settings.'
           }</div>
         </section>
 
@@ -2919,21 +2869,6 @@
       return;
     }
 
-    if (action === 'toggle-pin-notif') {
-      togglePinnedNotification();
-      return;
-    }
-
-    if (action === 'toggle-push-alerts') {
-      togglePushAlerts();
-      return;
-    }
-
-    if (action === 'send-test-push') {
-      handleSendTestPush();
-      return;
-    }
-
     if (action === 'log-diaper') {
       const kind = btn.getAttribute('data-kind');
       if (kind === 'wet' || kind === 'poop' || kind === 'both') {
@@ -3254,6 +3189,7 @@
     activeContainer.addEventListener('input', handleInput);
 
     renderTracker();
+    syncNativeFeedAlarm();
     startTick();
     ensurePinNotifTimer();
   }
@@ -3305,6 +3241,14 @@
     syncListenersBound = true;
     window.addEventListener('newborn-sync-updated', handleExternalSyncOrProfileChange);
     window.addEventListener('newborn-profile-changed', handleExternalSyncOrProfileChange);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        syncNativeFeedAlarm();
+      }
+    });
+    document.addEventListener('resume', function () {
+      syncNativeFeedAlarm();
+    });
   }
 
   // Bind live sync & profile listeners once at startup
@@ -3313,9 +3257,13 @@
   // Resume background 60s notification-shade refresh if previously pinned
   ensurePinNotifTimer();
 
+  // Ensure native feed alarm is synced on initial app load
+  syncNativeFeedAlarm();
+
   window.BabyTracker = {
     render: render,
     resetAll: resetAll,
-    getNextFeedInfo: getNextFeedInfo
+    getNextFeedInfo: getNextFeedInfo,
+    resyncNativeAlarm: syncNativeFeedAlarm
   };
 })();

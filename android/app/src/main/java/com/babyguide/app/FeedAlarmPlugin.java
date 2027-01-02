@@ -2,13 +2,16 @@ package com.babyguide.app;
 
 import android.Manifest;
 import android.app.AlarmManager;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.util.Log;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -33,9 +36,15 @@ public class FeedAlarmPlugin extends Plugin {
 
     private static final String TAG = "FeedAlarmPlugin";
     public static final String ACTION_FEED_ALARM = "com.babyguide.app.ACTION_FEED_ALARM";
-    private static final int ALARM_REQUEST_CODE = 4100;
-    private static final int SHOW_APP_REQUEST_CODE = 4101;
+    public static final int FEED_ALARM_REQUEST_CODE = 4100;
+    public static final int TEST_ALARM_REQUEST_CODE = 4101;
+    private static final int SHOW_APP_REQUEST_CODE = 4105;
     private static final long DIRECT_TRIGGER_WINDOW_MS = 3000L;
+
+    public static final String PREFS_NAME = "baby_guide_alarm_prefs";
+    public static final String KEY_TRIGGER_AT_MS = "triggerAtMs";
+    public static final String KEY_TITLE = "title";
+    public static final String KEY_BODY = "body";
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingDirectRingRunnable;
@@ -69,6 +78,7 @@ public class FeedAlarmPlugin extends Plugin {
             return;
         }
 
+        boolean isTest = Boolean.TRUE.equals(call.getBoolean("isTest", false));
         String title = call.getString("title", "Feed Alarm");
         String body = call.getString("body", "Time for baby's next feed!");
         if (title == null || title.trim().isEmpty()) {
@@ -85,14 +95,21 @@ public class FeedAlarmPlugin extends Plugin {
             return;
         }
 
-        // Cancel any queued direct ring and stop any currently ringing alarm before scheduling a new one
+        boolean canExact = canScheduleExactAlarms(context);
+
+        // Cancel any queued direct ring and stop any currently ringing alarm before scheduling
         cancelPendingDirectRing();
         context.stopService(new Intent(context, AlarmRingingService.class));
 
         long now = System.currentTimeMillis();
         if (triggerAtMs <= now + DIRECT_TRIGGER_WINDOW_MS) {
-            cancelScheduledAlarm(context);
-            context.stopService(new Intent(context, FeedCountdownService.class));
+            if (isTest) {
+                cancelScheduledTestAlarm(context);
+            } else {
+                cancelScheduledAlarm(context);
+                clearPersistedAlarm(context);
+                FeedCountdownHelper.cancel(context);
+            }
 
             long delayMs = Math.max(0L, triggerAtMs - now);
             final Context appContext = context.getApplicationContext();
@@ -106,12 +123,8 @@ public class FeedAlarmPlugin extends Plugin {
                 try {
                     ContextCompat.startForegroundService(appContext, ringIntent);
                 } catch (Exception e) {
-                    Log.w(TAG, "Direct startForegroundService failed, trying startService", e);
-                    try {
-                        appContext.startService(ringIntent);
-                    } catch (Exception fallbackEx) {
-                        Log.e(TAG, "Failed to start AlarmRingingService directly", fallbackEx);
-                    }
+                    Log.e(TAG, "Direct startForegroundService failed; posting fallback notification", e);
+                    FeedAlarmReceiver.postFallbackAlarmNotification(appContext, finalTitle, finalBody);
                 }
             };
             if (delayMs == 0L) {
@@ -122,46 +135,28 @@ public class FeedAlarmPlugin extends Plugin {
 
             JSObject ret = new JSObject();
             ret.put("scheduled", true);
+            ret.put("exact", true);
+            ret.put("canScheduleExactAlarms", canExact);
             ret.put("triggerAtMs", triggerAtMs);
             ret.put("direct", true);
+            ret.put("isTest", isTest);
             call.resolve(ret);
             return;
         }
 
-        PendingIntent alarmIntent = buildAlarmPendingIntent(context, title, body);
-        PendingIntent showIntent = buildShowAppPendingIntent(context);
+        boolean exact = scheduleAlarmInSystem(context, triggerAtMs, title, body, isTest);
 
-        try {
-            AlarmManager.AlarmClockInfo alarmClockInfo =
-                new AlarmManager.AlarmClockInfo(triggerAtMs, showIntent);
-            alarmManager.setAlarmClock(alarmClockInfo, alarmIntent);
-        } catch (SecurityException se) {
-            Log.w(TAG, "setAlarmClock SecurityException, falling back to setExactAndAllowWhileIdle", se);
-            try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, alarmIntent);
-                } else {
-                    alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMs, alarmIntent);
-                }
-            } catch (SecurityException se2) {
-                Log.w(TAG, "Exact alarm SecurityException, falling back to inexact alarm", se2);
-                alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMs, alarmIntent);
-            }
-        }
-
-        Intent countdownIntent = new Intent(context, FeedCountdownService.class);
-        countdownIntent.putExtra(FeedCountdownService.EXTRA_TRIGGER_AT_MS, triggerAtMs);
-        countdownIntent.putExtra(FeedCountdownService.EXTRA_TITLE, title);
-        countdownIntent.putExtra(FeedCountdownService.EXTRA_BODY, body);
-        try {
-            ContextCompat.startForegroundService(context, countdownIntent);
-        } catch (Exception e) {
-            Log.w(TAG, "Could not start FeedCountdownService", e);
+        if (!isTest) {
+            persistAlarm(context, triggerAtMs, title, body);
+            FeedCountdownHelper.show(context, triggerAtMs, title, body);
         }
 
         JSObject ret = new JSObject();
         ret.put("scheduled", true);
+        ret.put("exact", exact);
+        ret.put("canScheduleExactAlarms", canExact);
         ret.put("triggerAtMs", triggerAtMs);
+        ret.put("isTest", isTest);
         call.resolve(ret);
     }
 
@@ -170,8 +165,10 @@ public class FeedAlarmPlugin extends Plugin {
         Context context = getContext();
         cancelPendingDirectRing();
         cancelScheduledAlarm(context);
-        context.stopService(new Intent(context, FeedCountdownService.class));
+        clearPersistedAlarm(context);
+        FeedCountdownHelper.cancel(context);
         context.stopService(new Intent(context, AlarmRingingService.class));
+        cancelFallbackNotification(context);
 
         JSObject ret = new JSObject();
         ret.put("cancelled", true);
@@ -182,7 +179,9 @@ public class FeedAlarmPlugin extends Plugin {
     public void stopRinging(PluginCall call) {
         Context context = getContext();
         cancelPendingDirectRing();
+        cancelScheduledTestAlarm(context);
         context.stopService(new Intent(context, AlarmRingingService.class));
+        cancelFallbackNotification(context);
 
         JSObject ret = new JSObject();
         ret.put("stopped", true);
@@ -198,10 +197,46 @@ public class FeedAlarmPlugin extends Plugin {
 
     @PluginMethod
     public void getStatus(PluginCall call) {
+        Context context = getContext();
         JSObject ret = new JSObject();
         ret.put("isNative", true);
         ret.put("sdkInt", Build.VERSION.SDK_INT);
+        ret.put("canScheduleExactAlarms", canScheduleExactAlarms(context));
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void openExactAlarmSettings(PluginCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            JSObject ret = new JSObject();
+            ret.put("opened", false);
+            ret.put("canScheduleExactAlarms", true);
+            call.resolve(ret);
+            return;
+        }
+        Context context = getContext();
+        try {
+            Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+            intent.setData(Uri.parse("package:" + context.getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            JSObject ret = new JSObject();
+            ret.put("opened", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed with package URI, retrying ACTION_REQUEST_SCHEDULE_EXACT_ALARM without data", e);
+            try {
+                Intent fallback = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(fallback);
+                JSObject ret = new JSObject();
+                ret.put("opened", true);
+                call.resolve(ret);
+            } catch (Exception ex) {
+                Log.e(TAG, "Failed to open exact alarm settings", ex);
+                call.reject("Failed to open exact alarm settings", ex);
+            }
+        }
     }
 
     @PluginMethod
@@ -229,7 +264,91 @@ public class FeedAlarmPlugin extends Plugin {
         }
     }
 
+    public static boolean canScheduleExactAlarms(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+            return alarmManager != null && alarmManager.canScheduleExactAlarms();
+        }
+        return true;
+    }
+
+    public static boolean scheduleAlarmInSystem(
+        Context context,
+        long triggerAtMs,
+        String title,
+        String body,
+        boolean isTest
+    ) {
+        AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarmManager == null) {
+            return false;
+        }
+
+        int requestCode = isTest ? TEST_ALARM_REQUEST_CODE : FEED_ALARM_REQUEST_CODE;
+        PendingIntent alarmIntent = buildAlarmPendingIntent(context, requestCode, title, body, isTest);
+        PendingIntent showIntent = buildShowAppPendingIntent(context);
+
+        boolean canExact = canScheduleExactAlarms(context);
+        if (canExact) {
+            try {
+                AlarmManager.AlarmClockInfo alarmClockInfo =
+                    new AlarmManager.AlarmClockInfo(triggerAtMs, showIntent);
+                alarmManager.setAlarmClock(alarmClockInfo, alarmIntent);
+                return true;
+            } catch (SecurityException se) {
+                Log.w(TAG, "setAlarmClock SecurityException, falling back to setExactAndAllowWhileIdle", se);
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, alarmIntent);
+                    } else {
+                        alarmManager.setExact(AlarmManager.RTC_WAKEUP, triggerAtMs, alarmIntent);
+                    }
+                    return true;
+                } catch (SecurityException se2) {
+                    Log.w(TAG, "Exact alarm SecurityException, falling back to inexact alarm", se2);
+                }
+            }
+        } else {
+            Log.w(TAG, "canScheduleExactAlarms() is false; using Doze-aware fallback alarm");
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, alarmIntent);
+        } else {
+            alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAtMs, alarmIntent);
+        }
+        return false;
+    }
+
+    public static void persistAlarm(Context context, long triggerAtMs, String title, String body) {
+        SharedPreferences prefs = context.getApplicationContext()
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+            .putLong(KEY_TRIGGER_AT_MS, triggerAtMs)
+            .putString(KEY_TITLE, title)
+            .putString(KEY_BODY, body)
+            .apply();
+    }
+
+    public static void clearPersistedAlarm(Context context) {
+        SharedPreferences prefs = context.getApplicationContext()
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        prefs.edit()
+            .remove(KEY_TRIGGER_AT_MS)
+            .remove(KEY_TITLE)
+            .remove(KEY_BODY)
+            .apply();
+    }
+
     public static void cancelScheduledAlarm(Context context) {
+        cancelAlarmByRequestCode(context, FEED_ALARM_REQUEST_CODE);
+    }
+
+    public static void cancelScheduledTestAlarm(Context context) {
+        cancelAlarmByRequestCode(context, TEST_ALARM_REQUEST_CODE);
+    }
+
+    private static void cancelAlarmByRequestCode(Context context, int requestCode) {
         AlarmManager alarmManager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) {
             return;
@@ -240,23 +359,37 @@ public class FeedAlarmPlugin extends Plugin {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
-        PendingIntent existing = PendingIntent.getBroadcast(context, ALARM_REQUEST_CODE, intent, flags);
+        PendingIntent existing = PendingIntent.getBroadcast(context, requestCode, intent, flags);
         if (existing != null) {
             alarmManager.cancel(existing);
             existing.cancel();
         }
     }
 
-    private static PendingIntent buildAlarmPendingIntent(Context context, String title, String body) {
+    private static void cancelFallbackNotification(Context context) {
+        NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (manager != null) {
+            manager.cancel(FeedAlarmReceiver.FALLBACK_NOTIFICATION_ID);
+        }
+    }
+
+    private static PendingIntent buildAlarmPendingIntent(
+        Context context,
+        int requestCode,
+        String title,
+        String body,
+        boolean isTest
+    ) {
         Intent intent = new Intent(context, FeedAlarmReceiver.class);
         intent.setAction(ACTION_FEED_ALARM);
         intent.putExtra(AlarmRingingService.EXTRA_TITLE, title);
         intent.putExtra(AlarmRingingService.EXTRA_BODY, body);
+        intent.putExtra(FeedAlarmReceiver.EXTRA_IS_TEST, isTest);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
-        return PendingIntent.getBroadcast(context, ALARM_REQUEST_CODE, intent, flags);
+        return PendingIntent.getBroadcast(context, requestCode, intent, flags);
     }
 
     private static PendingIntent buildShowAppPendingIntent(Context context) {
