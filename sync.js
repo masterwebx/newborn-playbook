@@ -876,32 +876,49 @@
     return { ok: true };
   }
 
-  async function sendTestPush() {
+  async function sendTestPush(delaySeconds = 0) {
     if (!isPushSupported()) {
       throw new Error('Lock-screen alerts are not supported in this browser.');
     }
 
-    const cfg = getSyncConfig();
+    let cfg = getSyncConfig();
+    let reg = await global.navigator.serviceWorker.ready;
+    let sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+
+    if (!isPushEnabled() || !cfg.dbUrl || !cfg.roomCode || !sub) {
+      await enablePushAlerts();
+      cfg = getSyncConfig();
+      reg = await global.navigator.serviceWorker.ready;
+      sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    }
+
     if (!cfg.dbUrl || !cfg.roomCode) {
-      throw new Error('Enable Lock-Screen Alerts first.');
+      throw new Error('Could not configure sync room for push alerts.');
     }
-
-    const reg = await global.navigator.serviceWorker.ready;
-    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
     if (!sub) {
-      throw new Error('No active push subscription. Please re-enable Lock-Screen Alerts.');
+      throw new Error('No active push subscription. Please allow notifications and try again.');
     }
 
+    const delay = Number(delaySeconds) || 0;
     const testUrl = cfg.dbUrl + '/rooms/' + encodeURIComponent(cfg.roomCode) + '/test-push';
     const res = await fetch(testUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON() })
+      body: JSON.stringify({ subscription: sub.toJSON(), delaySeconds: delay })
     });
     if (!res.ok) {
-      throw new Error('Test alert failed (HTTP ' + res.status + ').');
+      let errMsg = 'Test alert failed (HTTP ' + res.status + ').';
+      try {
+        const errData = await res.json();
+        if (errData && errData.error) errMsg = errData.error;
+      } catch (_) {}
+      throw new Error(errMsg);
     }
-    return { ok: true };
+    try {
+      return await res.json();
+    } catch (_) {
+      return { ok: true };
+    }
   }
 
   // ---------- Reset ----------

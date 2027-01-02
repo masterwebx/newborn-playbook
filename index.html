@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.5.0</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.5.1</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -162,6 +162,15 @@
               </div>
             </div>
           </details>
+        </section>
+
+        <section class="settings-card">
+          <div class="settings-card-head">
+            <h3>🔔 Test Lock-Screen Alarm</h3>
+          </div>
+          <p class="settings-desc">Tap below, then lock your phone—a test feed alarm will arrive in 15 seconds.</p>
+          <button class="btn btn-primary" id="testAlarm15sBtn" type="button" style="width:100%">⏰ Test Alarm (15 seconds)</button>
+          <div id="testAlarmStatus" style="margin-top:8px;font-size:0.86rem;color:var(--ink-muted)"></div>
         </section>
       </div>
     </div>
@@ -615,9 +624,16 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '2.5.0';
+    const APP_VERSION = '2.5.1';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '2.5.1',
+        title: '15-Second Test Alarm in Settings',
+        items: [
+          'Added a 1-tap 15-second Test Alarm button in Settings so you can lock your phone and verify push alerts.'
+        ]
+      },
       {
         version: '2.5.0',
         title: 'Real Lock-Screen Feed Alerts',
@@ -1471,8 +1487,11 @@
     const disconnectSyncBtn = document.getElementById('disconnectSyncBtn');
     const syncFormFeedback = document.getElementById('syncFormFeedback');
     const syncAdvancedDetails = document.getElementById('syncAdvancedDetails');
+    const testAlarm15sBtn = document.getElementById('testAlarm15sBtn');
+    const testAlarmStatus = document.getElementById('testAlarmStatus');
     const appToast = document.getElementById('appToast');
     let appToastTimer = null;
+    let testAlarmTimer = null;
 
     function showAppToast(msg) {
       if (!appToast || !msg) return;
@@ -1715,6 +1734,53 @@
         if (syncRoomCodeInput) syncRoomCodeInput.value = '';
         setSyncFeedback('Disconnected from Family Sync.', true);
         updateSyncStatusBadge();
+      });
+    }
+
+    if (testAlarm15sBtn) {
+      testAlarm15sBtn.addEventListener('click', async () => {
+        if (!window.FamilySync?.sendTestPush) {
+          if (testAlarmStatus) testAlarmStatus.textContent = '⚠️ Push module is not loaded yet.';
+          return;
+        }
+        if (testAlarmTimer) {
+          clearInterval(testAlarmTimer);
+          testAlarmTimer = null;
+        }
+        testAlarm15sBtn.disabled = true;
+        if (testAlarmStatus) testAlarmStatus.textContent = '⏳ Scheduling test alarm...';
+        try {
+          await window.FamilySync.sendTestPush(15);
+          updateSyncStatusBadge();
+          let remaining = 15;
+          if (testAlarmStatus) {
+            testAlarmStatus.textContent = `🔒 Lock your phone now! Alarm firing in ${remaining}s...`;
+          }
+          testAlarmTimer = setInterval(() => {
+            remaining -= 1;
+            if (remaining > 0) {
+              if (testAlarmStatus) {
+                testAlarmStatus.textContent = `🔒 Lock your phone now! Alarm firing in ${remaining}s...`;
+              }
+            } else {
+              clearInterval(testAlarmTimer);
+              testAlarmTimer = null;
+              if (testAlarmStatus) {
+                testAlarmStatus.textContent = '✅ Test alarm sent! Check your notifications.';
+              }
+              testAlarm15sBtn.disabled = false;
+            }
+          }, 1000);
+        } catch (err) {
+          if (testAlarmTimer) {
+            clearInterval(testAlarmTimer);
+            testAlarmTimer = null;
+          }
+          if (testAlarmStatus) {
+            testAlarmStatus.textContent = `⚠️ ${err && err.message ? err.message : 'Could not schedule test alarm.'}`;
+          }
+          testAlarm15sBtn.disabled = false;
+        }
       });
     }
 
