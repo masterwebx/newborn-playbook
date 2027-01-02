@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.5.1</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v2.5.2</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -168,9 +168,13 @@
           <div class="settings-card-head">
             <h3>🔔 Test Lock-Screen Alarm</h3>
           </div>
-          <p class="settings-desc">Tap below, then lock your phone—a test feed alarm will arrive in 15 seconds.</p>
-          <button class="btn btn-primary" id="testAlarm15sBtn" type="button" style="width:100%">⏰ Test Alarm (15 seconds)</button>
-          <div id="testAlarmStatus" style="margin-top:8px;font-size:0.86rem;color:var(--ink-muted)"></div>
+          <p class="settings-desc">Verify instant alerts while unlocked, or test a 15-second lock-screen alarm.</p>
+          <div class="settings-actions">
+            <button class="btn" id="testAlarmNowBtn" type="button">⚡ Instant Test (unlocked)</button>
+            <button class="btn btn-primary" id="testAlarm15sBtn" type="button">⏰ Test Alarm (15s)</button>
+          </div>
+          <div id="pushDiagLine" style="margin-top:8px;font-size:0.78rem;color:var(--ink-muted)">Permission: checking · SW: checking</div>
+          <div id="testAlarmStatus" style="margin-top:6px;font-size:0.86rem;color:var(--ink-muted)"></div>
         </section>
       </div>
     </div>
@@ -624,9 +628,18 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '2.5.1';
+    const APP_VERSION = '2.5.2';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '2.5.2',
+        title: 'High-Priority Lock-Screen Alarms Fix',
+        items: [
+          'Upgraded push alerts to high urgency so Android wakes up while locked.',
+          'Fixed server-side feed timer scheduling so real 3-hour feed alarms trigger reliably.',
+          'Forced fresh Service Worker updates and added Instant + 15s test buttons in Settings.'
+        ]
+      },
       {
         version: '2.5.1',
         title: '15-Second Test Alarm in Settings',
@@ -1487,7 +1500,9 @@
     const disconnectSyncBtn = document.getElementById('disconnectSyncBtn');
     const syncFormFeedback = document.getElementById('syncFormFeedback');
     const syncAdvancedDetails = document.getElementById('syncAdvancedDetails');
+    const testAlarmNowBtn = document.getElementById('testAlarmNowBtn');
     const testAlarm15sBtn = document.getElementById('testAlarm15sBtn');
+    const pushDiagLine = document.getElementById('pushDiagLine');
     const testAlarmStatus = document.getElementById('testAlarmStatus');
     const appToast = document.getElementById('appToast');
     let appToastTimer = null;
@@ -1596,6 +1611,25 @@
       return `${a}-${n}-${num}`;
     }
 
+    async function updatePushDiagLine() {
+      if (!pushDiagLine) return;
+      const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+      let swState = 'unsupported';
+      if ('serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.active && !reg.installing && !reg.waiting) {
+            swState = 'ready';
+          } else {
+            swState = 'updating';
+          }
+        } catch (_) {
+          swState = 'updating';
+        }
+      }
+      pushDiagLine.textContent = `Permission: ${perm} · SW: ${swState}`;
+    }
+
     function openSettingsModal() {
       const profile = window.FamilySync?.getProfile?.() || { babyName: '' };
       const cfg = window.FamilySync?.getSyncConfig?.() || { dbUrl: '', roomCode: '' };
@@ -1608,6 +1642,7 @@
       if (syncAdvancedDetails) syncAdvancedDetails.open = false;
       setSyncFeedback('');
       updateSyncStatusBadge();
+      updatePushDiagLine();
       if (settingsModal) settingsModal.classList.add('open');
     }
 
@@ -1737,6 +1772,40 @@
       });
     }
 
+    function setTestAlarmButtonsDisabled(disabled) {
+      if (testAlarmNowBtn) testAlarmNowBtn.disabled = disabled;
+      if (testAlarm15sBtn) testAlarm15sBtn.disabled = disabled;
+    }
+
+    if (testAlarmNowBtn) {
+      testAlarmNowBtn.addEventListener('click', async () => {
+        if (!window.FamilySync?.sendTestPush) {
+          if (testAlarmStatus) testAlarmStatus.textContent = '⚠️ Push module is not loaded yet.';
+          return;
+        }
+        if (testAlarmTimer) {
+          clearInterval(testAlarmTimer);
+          testAlarmTimer = null;
+        }
+        setTestAlarmButtonsDisabled(true);
+        if (testAlarmStatus) testAlarmStatus.textContent = '⏳ Sending instant test alert...';
+        try {
+          await window.FamilySync.sendTestPush(0);
+          updateSyncStatusBadge();
+          if (testAlarmStatus) {
+            testAlarmStatus.textContent = '✅ Instant test alert sent! Check your notifications.';
+          }
+        } catch (err) {
+          if (testAlarmStatus) {
+            testAlarmStatus.textContent = `⚠️ ${err && err.message ? err.message : 'Could not send instant test alert.'}`;
+          }
+        } finally {
+          setTestAlarmButtonsDisabled(false);
+          updatePushDiagLine();
+        }
+      });
+    }
+
     if (testAlarm15sBtn) {
       testAlarm15sBtn.addEventListener('click', async () => {
         if (!window.FamilySync?.sendTestPush) {
@@ -1747,11 +1816,12 @@
           clearInterval(testAlarmTimer);
           testAlarmTimer = null;
         }
-        testAlarm15sBtn.disabled = true;
+        setTestAlarmButtonsDisabled(true);
         if (testAlarmStatus) testAlarmStatus.textContent = '⏳ Scheduling test alarm...';
         try {
           await window.FamilySync.sendTestPush(15);
           updateSyncStatusBadge();
+          updatePushDiagLine();
           let remaining = 15;
           if (testAlarmStatus) {
             testAlarmStatus.textContent = `🔒 Lock your phone now! Alarm firing in ${remaining}s...`;
@@ -1768,7 +1838,7 @@
               if (testAlarmStatus) {
                 testAlarmStatus.textContent = '✅ Test alarm sent! Check your notifications.';
               }
-              testAlarm15sBtn.disabled = false;
+              setTestAlarmButtonsDisabled(false);
             }
           }, 1000);
         } catch (err) {
@@ -1779,7 +1849,8 @@
           if (testAlarmStatus) {
             testAlarmStatus.textContent = `⚠️ ${err && err.message ? err.message : 'Could not schedule test alarm.'}`;
           }
-          testAlarm15sBtn.disabled = false;
+          setTestAlarmButtonsDisabled(false);
+          updatePushDiagLine();
         }
       });
     }
@@ -1891,7 +1962,7 @@
       });
 
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (!newWorker) return;

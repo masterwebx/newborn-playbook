@@ -798,8 +798,11 @@
       throw new Error('Could not configure sync room for push alerts.');
     }
 
-    const permission = await global.Notification.requestPermission();
+    let permission = global.Notification.permission;
     if (permission !== 'granted') {
+      permission = await global.Notification.requestPermission();
+    }
+    if (permission !== 'granted' || global.Notification.permission !== 'granted') {
       throw new Error('Notification permission denied. Please allow notifications in browser settings.');
     }
 
@@ -817,6 +820,9 @@
     const reg = await global.navigator.serviceWorker.ready;
     if (!reg || !reg.pushManager) {
       throw new Error('Service worker push manager is not available.');
+    }
+    if (typeof reg.update === 'function') {
+      await reg.update().catch(() => {});
     }
 
     let sub = await reg.pushManager.getSubscription();
@@ -883,13 +889,23 @@
 
     let cfg = getSyncConfig();
     let reg = await global.navigator.serviceWorker.ready;
+    if (reg && typeof reg.update === 'function') {
+      await reg.update().catch(() => {});
+    }
     let sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
 
-    if (!isPushEnabled() || !cfg.dbUrl || !cfg.roomCode || !sub) {
+    if (global.Notification.permission !== 'granted' || !isPushEnabled() || !cfg.dbUrl || !cfg.roomCode || !sub) {
       await enablePushAlerts();
       cfg = getSyncConfig();
       reg = await global.navigator.serviceWorker.ready;
+      if (reg && typeof reg.update === 'function') {
+        await reg.update().catch(() => {});
+      }
       sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    }
+
+    if (global.Notification.permission !== 'granted') {
+      throw new Error('Notification permission denied. Please allow notifications in browser settings.');
     }
 
     if (!cfg.dbUrl || !cfg.roomCode) {
