@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v3.0.2</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v3.0.3</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -179,14 +179,14 @@
           <div id="androidAppWebView">
             <p class="settings-desc">Install the native Android app for a real continuous ringing alarm and an always-on live countdown on your lock screen.</p>
             <div class="settings-actions">
-              <a class="btn btn-primary" href="https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide.apk" style="width:100%;text-align:center;text-decoration:none">🤖 Download Android App (.apk)</a>
+              <a class="btn btn-primary" id="androidApkWebDownloadBtn" href="https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide-v3.0.3.apk" style="width:100%;text-align:center;text-decoration:none">🤖 Download Android App (.apk)</a>
             </div>
-            <p style="margin:8px 0 0;font-size:0.78rem;color:var(--ink-muted)">First install: allow 'Install unknown apps' once. Future updates install in-place.</p>
+            <p style="margin:8px 0 0;font-size:0.78rem;color:var(--ink-muted)">First install: allow 'Install unknown apps' once. Future updates install in-place. <a href="https://github.com/masterwebx/newborn-playbook/releases/tag/android-latest" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">View GitHub Releases</a></p>
           </div>
           <div id="androidAppNativeView" hidden>
-            <p class="settings-desc">✅ Running Native Android App (v3.0.2)</p>
+            <p class="settings-desc" id="androidNativeVersionLabel">✅ Running Native Android App (v3.0.3)</p>
             <div class="settings-actions">
-              <a class="btn btn-primary" href="https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide.apk" style="width:100%;text-align:center;text-decoration:none">⬆️ Download Latest .apk Update</a>
+              <a class="btn btn-primary" id="androidApkNativeUpdateBtn" href="https://github.com/masterwebx/newborn-playbook/releases/tag/android-latest" target="_blank" rel="noopener noreferrer" style="width:100%;text-align:center;text-decoration:none">⬆️ Download Latest .apk Update</a>
             </div>
           </div>
         </section>
@@ -656,9 +656,16 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '3.0.2';
+    const APP_VERSION = '3.0.3';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '3.0.3',
+        title: 'Smooth In-App APK Updates',
+        items: [
+          'Versioned APK filenames (baby-guide-v3.0.3.apk) to prevent browser download stalls, and fixed in-app update links to open cleanly in your external browser.'
+        ]
+      },
       {
         version: '3.0.2',
         title: 'Join by Room Code & Full Web-to-App Sync',
@@ -1573,6 +1580,27 @@
     const testAlarmStatus = document.getElementById('testAlarmStatus');
     const androidAppWebView = document.getElementById('androidAppWebView');
     const androidAppNativeView = document.getElementById('androidAppNativeView');
+    const androidApkWebDownloadBtn = document.getElementById('androidApkWebDownloadBtn');
+    const androidApkNativeUpdateBtn = document.getElementById('androidApkNativeUpdateBtn');
+    const androidNativeVersionLabel = document.getElementById('androidNativeVersionLabel');
+    const ANDROID_RELEASES_URL = 'https://github.com/masterwebx/newborn-playbook/releases/tag/android-latest';
+    if (androidApkWebDownloadBtn) {
+      androidApkWebDownloadBtn.href = `https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide-v${APP_VERSION}.apk`;
+    }
+    if (androidNativeVersionLabel) {
+      androidNativeVersionLabel.textContent = `✅ Running Native Android App (v${APP_VERSION})`;
+    }
+    if (androidApkNativeUpdateBtn) {
+      androidApkNativeUpdateBtn.addEventListener('click', (e) => {
+        const feedAlarm = window.Capacitor?.Plugins?.FeedAlarm;
+        if (typeof feedAlarm?.openExternalUrl === 'function') {
+          e.preventDefault();
+          Promise.resolve(feedAlarm.openExternalUrl({ url: ANDROID_RELEASES_URL })).catch(() => {
+            window.open(ANDROID_RELEASES_URL, '_blank', 'noopener,noreferrer');
+          });
+        }
+      });
+    }
     const appToast = document.getElementById('appToast');
     let appToastTimer = null;
     let testAlarmTimer = null;

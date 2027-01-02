@@ -81,32 +81,44 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
           cd ..
+          VER=$(grep -oE "APP_VERSION\s*=\s*'[^']+'" index.html | head -n1 | sed -E "s/.*'([^']+)'.*/\1/")
+          VER="${VER:-3.0.3}"
+          VERSIONED_APK="baby-guide-v${VER}.apk"
           if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release.apk baby-guide.apk
+            SRC_APK="android/app/build/outputs/apk/release/app-release.apk"
           elif [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk baby-guide.apk
+            SRC_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           else
             echo "ERROR: Release APK not found!"
             ls -la android/app/build/outputs/apk/release/ || true
             exit 1
           fi
-          ls -lh baby-guide.apk
+          cp "$SRC_APK" "$VERSIONED_APK"
+          cp "$SRC_APK" baby-guide.apk
+          ls -lh "$VERSIONED_APK" baby-guide.apk
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VER=$(grep -oE "APP_VERSION\s*=\s*'[^']+'" index.html | head -n1 | sed -E "s/.*'([^']+)'.*/\1/")
-          VER="${VER:-3.0.0}"
-          NOTES="Latest signed Android APK for Welcome Home, Baby (v${VER}). Download and tap to install or update in-place."
+          VER="${VER:-3.0.3}"
+          VERSIONED_APK="baby-guide-v${VER}.apk"
+          NOTES="Latest signed Android APK for Welcome Home, Baby (v${VER}). Download ${VERSIONED_APK} (or baby-guide.apk) and tap to install or update in-place."
           if gh release view android-latest >/dev/null 2>&1; then
-            gh release upload android-latest baby-guide.apk --clobber
+            OLD_ASSETS=$(gh release view android-latest --json assets --jq '.assets[].name' | grep -E '^baby-guide-v.*\.apk$' || true)
+            for asset in $OLD_ASSETS; do
+              if [ "$asset" != "$VERSIONED_APK" ]; then
+                gh release delete-asset android-latest "$asset" --yes || true
+              fi
+            done
+            gh release upload android-latest "$VERSIONED_APK" baby-guide.apk --clobber
             gh release edit android-latest \
               --latest \
               --title "Baby Guide Android App (v${VER})" \
               --notes "$NOTES"
           else
-            gh release create android-latest baby-guide.apk \
+            gh release create android-latest "$VERSIONED_APK" baby-guide.apk \
               --latest \
               --title "Baby Guide Android App (v${VER})" \
               --notes "$NOTES"

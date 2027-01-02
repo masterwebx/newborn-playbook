@@ -1,4 +1,4 @@
-const CACHE_NAME = 'baby-guide-v3.0.2';
+const CACHE_NAME = 'baby-guide-v3.0.3';
 
 const PRECACHE_URLS = [
   './',
