@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v3.0.1</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v3.0.2</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -126,8 +126,15 @@
           </div>
 
           <div class="sync-state-panel" id="syncDisconnectedView">
-            <p class="settings-desc">Keep feeds, diapers, and timer synced live between both parents’ phones—no account or setup needed.</p>
+            <p class="settings-desc">Keep feeds, diapers, checklists, and notes synced live between both parents’ phones—no account or setup needed.</p>
             <button class="btn btn-primary sync-oneclick-btn" id="startOneClickSyncBtn" type="button">🔗 Start Sync &amp; Copy Partner Link</button>
+            <div style="margin:14px 0 10px;text-align:center;font-size:0.8rem;font-weight:600;color:var(--ink-muted)">— or move data from another device —</div>
+            <div class="settings-field" style="margin-bottom:0">
+              <div class="settings-input-row">
+                <input type="text" id="joinRoomCodeInput" placeholder="Enter room code (e.g. cozy-sprout-1157)" autocomplete="off" autocapitalize="none" spellcheck="false" style="font-size:16px" />
+                <button class="btn btn-primary" id="joinRoomBtn" type="button" style="flex-shrink:0;white-space:nowrap">Join Room</button>
+              </div>
+            </div>
           </div>
 
           <div class="sync-state-panel" id="syncConnectedView" hidden>
@@ -137,6 +144,7 @@
             </div>
             <div class="settings-actions">
               <button class="btn btn-primary" id="copySyncLinkBtn" type="button">📋 Copy Partner Sync Link</button>
+              <button class="btn" id="copyRoomCodeBtn" type="button">📋 Copy Code</button>
               <button class="btn settings-danger-btn" id="disconnectSyncBtn" type="button">Disconnect</button>
             </div>
           </div>
@@ -176,7 +184,7 @@
             <p style="margin:8px 0 0;font-size:0.78rem;color:var(--ink-muted)">First install: allow 'Install unknown apps' once. Future updates install in-place.</p>
           </div>
           <div id="androidAppNativeView" hidden>
-            <p class="settings-desc">✅ Running Native Android App (v3.0.1)</p>
+            <p class="settings-desc">✅ Running Native Android App (v3.0.2)</p>
             <div class="settings-actions">
               <a class="btn btn-primary" href="https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide.apk" style="width:100%;text-align:center;text-decoration:none">⬆️ Download Latest .apk Update</a>
             </div>
@@ -648,9 +656,18 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '3.0.1';
+    const APP_VERSION = '3.0.2';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '3.0.2',
+        title: 'Join by Room Code & Full Web-to-App Sync',
+        items: [
+          'Enter your Family Room Code right in Settings to pull all data from the web app into the Android app.',
+          'Added 1-tap Copy Code button alongside Copy Partner Sync Link.',
+          'Expanded sync to carry over checklists, watched videos, and starred notes—not just feeds & diapers.'
+        ]
+      },
       {
         version: '3.0.1',
         title: 'Native Android Alarm Fixes',
@@ -924,16 +941,26 @@
 
     const allTips = window.NEWBORN_TIPS || [];
 
+    function pushSyncIfConfigured() {
+      const cfg = window.FamilySync?.getSyncConfig?.();
+      if (cfg && cfg.dbUrl && cfg.roomCode) {
+        window.FamilySync.pushState({});
+      }
+    }
+
     function saveChecked() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(checked)); } catch (e) {}
+      pushSyncIfConfigured();
     }
 
     function saveWatched() {
       try { localStorage.setItem(WATCHED_KEY, JSON.stringify(watched)); } catch (e) {}
+      pushSyncIfConfigured();
     }
 
     function saveStarred() {
       try { localStorage.setItem(STARRED_KEY, JSON.stringify(starred)); } catch (e) {}
+      pushSyncIfConfigured();
     }
 
     function resetAllProgress() {
@@ -1528,11 +1555,14 @@
     const syncConnectedView = document.getElementById('syncConnectedView');
     const syncActiveRoomCode = document.getElementById('syncActiveRoomCode');
     const startOneClickSyncBtn = document.getElementById('startOneClickSyncBtn');
+    const joinRoomCodeInput = document.getElementById('joinRoomCodeInput');
+    const joinRoomBtn = document.getElementById('joinRoomBtn');
     const syncDbUrlInput = document.getElementById('syncDbUrl');
     const syncRoomCodeInput = document.getElementById('syncRoomCode');
     const generateRoomCodeBtn = document.getElementById('generateRoomCodeBtn');
     const connectSyncBtn = document.getElementById('connectSyncBtn');
     const copySyncLinkBtn = document.getElementById('copySyncLinkBtn');
+    const copyRoomCodeBtn = document.getElementById('copyRoomCodeBtn');
     const disconnectSyncBtn = document.getElementById('disconnectSyncBtn');
     const syncFormFeedback = document.getElementById('syncFormFeedback');
     const syncAdvancedDetails = document.getElementById('syncAdvancedDetails');
@@ -1760,6 +1790,36 @@
       });
     }
 
+    function handleJoinByRoomCode() {
+      if (!window.FamilySync?.joinByCode) {
+        setSyncFeedback('Sync module is not loaded yet.');
+        return;
+      }
+      const rawCode = (joinRoomCodeInput?.value || '').trim();
+      try {
+        const res = window.FamilySync.joinByCode(rawCode);
+        if (joinRoomCodeInput) joinRoomCodeInput.value = '';
+        if (syncRoomCodeInput && res.roomCode) syncRoomCodeInput.value = res.roomCode;
+        if (syncDbUrlInput) syncDbUrlInput.value = '';
+        updateSyncStatusBadge();
+        setSyncFeedback('✅ Joined room & synced all data!', true);
+      } catch (err) {
+        setSyncFeedback(err && err.message ? err.message : 'Please enter a valid room code (at least 4 characters).');
+      }
+    }
+
+    if (joinRoomBtn) {
+      joinRoomBtn.addEventListener('click', handleJoinByRoomCode);
+    }
+    if (joinRoomCodeInput) {
+      joinRoomCodeInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleJoinByRoomCode();
+        }
+      });
+    }
+
     if (connectSyncBtn) {
       connectSyncBtn.addEventListener('click', () => {
         const dbUrl = (syncDbUrlInput?.value || '').trim();
@@ -1806,6 +1866,24 @@
           setSyncFeedback('✅ Link copied! Text it to your partner', true);
           copySyncLinkBtn.textContent = '✅ Copied!';
           setTimeout(() => { copySyncLinkBtn.textContent = '📋 Copy Partner Sync Link'; }, 1800);
+        } else {
+          setSyncFeedback('Could not copy automatically — please allow clipboard access.');
+        }
+      });
+    }
+
+    if (copyRoomCodeBtn) {
+      copyRoomCodeBtn.addEventListener('click', async () => {
+        const cfg = window.FamilySync?.getSyncConfig?.() || {};
+        if (!cfg.roomCode) {
+          setSyncFeedback('Start sync first to get your room code.');
+          return;
+        }
+        const copied = await copyTextToClipboard(cfg.roomCode);
+        if (copied) {
+          setSyncFeedback('✅ Room code copied! Paste it into the other device.', true);
+          copyRoomCodeBtn.textContent = '✅ Copied!';
+          setTimeout(() => { copyRoomCodeBtn.textContent = '📋 Copy Code'; }, 1800);
         } else {
           setSyncFeedback('Could not copy automatically — please allow clipboard access.');
         }
@@ -2019,6 +2097,15 @@
 
     window.addEventListener('newborn-sync-status', e => {
       updateSyncStatusBadge(e && e.detail ? e.detail : null);
+    });
+
+    window.addEventListener('newborn-sync-updated', () => {
+      try { checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { checked = {}; }
+      try { watched = JSON.parse(localStorage.getItem(WATCHED_KEY) || '{}'); } catch (e) { watched = {}; }
+      try { starred = JSON.parse(localStorage.getItem(STARRED_KEY) || '{}'); } catch (e) { starred = {}; }
+      if (currentMode === 'guide' || currentMode === 'library') {
+        render();
+      }
     });
 
     function checkVersionChangelog() {

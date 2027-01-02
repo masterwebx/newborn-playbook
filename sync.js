@@ -8,6 +8,9 @@
   const PUSH_ENABLED_KEY = 'newborn_playbook_push_v1';
   const TRACKER_LOGS_KEY = 'baby_tracker_logs_v1';
   const TRACKER_SETTINGS_KEY = 'baby_tracker_settings_v1';
+  const CHECKLIST_KEY = 'newborn_playbook_checklist_v2';
+  const WATCHED_KEY = 'newborn_playbook_watched_v1';
+  const STARRED_KEY = 'newborn_playbook_starred_v1';
 
   const DEFAULT_SYNC_SERVER = 'https://newborn-sync-api-production.up.railway.app';
   const MAX_TOMBSTONES = 200;
@@ -249,6 +252,50 @@
     return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   }
 
+  function readLocalFlagMap(key) {
+    const raw = readJson(key, null);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    const keys = Object.keys(raw);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (raw[k]) out[k] = true;
+    }
+    return out;
+  }
+
+  function mergeFlagMap(storageKey, remoteMap) {
+    if (!remoteMap || typeof remoteMap !== 'object' || Array.isArray(remoteMap)) {
+      return false;
+    }
+    const localRaw = readJson(storageKey, null);
+    const localMap = localRaw && typeof localRaw === 'object' && !Array.isArray(localRaw) ? localRaw : {};
+    const merged = {};
+    let changed = false;
+
+    const localKeys = Object.keys(localMap);
+    for (let i = 0; i < localKeys.length; i++) {
+      const k = localKeys[i];
+      if (localMap[k]) {
+        merged[k] = true;
+      }
+    }
+
+    const remoteKeys = Object.keys(remoteMap);
+    for (let i = 0; i < remoteKeys.length; i++) {
+      const k = remoteKeys[i];
+      if (remoteMap[k] && !merged[k]) {
+        merged[k] = true;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      writeJson(storageKey, merged);
+    }
+    return changed;
+  }
+
   function normalizeLogsArray(raw) {
     let arr = [];
     if (Array.isArray(raw)) {
@@ -330,6 +377,15 @@
       shareUrl: buildShareUrl(),
       roomCode: roomCode
     };
+  }
+
+  function joinByCode(rawCode) {
+    const roomCode = normalizeRoomCode(typeof rawCode === 'string' ? rawCode : '');
+    if (!roomCode || roomCode.length < 4 || !/^[A-Za-z0-9_-]+$/.test(roomCode)) {
+      throw new Error('Room code must be at least 4 characters (letters, numbers, - or _).');
+    }
+    setSyncConfig({ dbUrl: DEFAULT_SYNC_SERVER, roomCode: roomCode });
+    return { ok: true, roomCode: roomCode };
   }
 
   function stopTransport() {
@@ -451,6 +507,19 @@
         ? input.trackerSettings
         : readLocalSettings();
 
+    const checklists =
+      input.checklists && typeof input.checklists === 'object' && !Array.isArray(input.checklists)
+        ? input.checklists
+        : readLocalFlagMap(CHECKLIST_KEY);
+    const watched =
+      input.watched && typeof input.watched === 'object' && !Array.isArray(input.watched)
+        ? input.watched
+        : readLocalFlagMap(WATCHED_KEY);
+    const starred =
+      input.starred && typeof input.starred === 'object' && !Array.isArray(input.starred)
+        ? input.starred
+        : readLocalFlagMap(STARRED_KEY);
+
     const profile = getProfile();
     const now = Math.max(Date.now(), getLastAppliedAt() + 1);
     setLastAppliedAt(now);
@@ -459,6 +528,9 @@
       babyName: profile.babyName,
       trackerLogs: trackerLogs,
       trackerSettings: trackerSettings,
+      checklists: checklists,
+      watched: watched,
+      starred: starred,
       deletedIds: deletedIds,
       updatedAt: now
     };
@@ -581,6 +653,17 @@
       }
 
       setLastAppliedAt(remoteUpdatedAt);
+    }
+
+    // 3b. Merge checklists, watched, and starred flag maps (union truthy flags)
+    if (mergeFlagMap(CHECKLIST_KEY, remoteData.checklists)) {
+      dataChanged = true;
+    }
+    if (mergeFlagMap(WATCHED_KEY, remoteData.watched)) {
+      dataChanged = true;
+    }
+    if (mergeFlagMap(STARRED_KEY, remoteData.starred)) {
+      dataChanged = true;
     }
 
     // 4. Dispatch change events
@@ -961,6 +1044,7 @@
     setSyncConfig: setSyncConfig,
     generateRoomCode: generateRoomCode,
     startOneClickSync: startOneClickSync,
+    joinByCode: joinByCode,
     clearSync: clearSync,
     getStatus: getStatus,
     buildShareUrl: buildShareUrl,
