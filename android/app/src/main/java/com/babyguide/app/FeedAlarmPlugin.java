@@ -6,6 +6,8 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -32,6 +34,10 @@ public class FeedAlarmPlugin extends Plugin {
     public static final String ACTION_FEED_ALARM = "com.babyguide.app.ACTION_FEED_ALARM";
     private static final int ALARM_REQUEST_CODE = 4100;
     private static final int SHOW_APP_REQUEST_CODE = 4101;
+    private static final long DIRECT_TRIGGER_WINDOW_MS = 3000L;
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingDirectRingRunnable;
 
     @PluginMethod
     public void scheduleFeedAlarm(PluginCall call) {
@@ -78,8 +84,48 @@ public class FeedAlarmPlugin extends Plugin {
             return;
         }
 
-        // Stop any currently ringing alarm before scheduling a new one
+        // Cancel any queued direct ring and stop any currently ringing alarm before scheduling a new one
+        cancelPendingDirectRing();
         context.stopService(new Intent(context, AlarmRingingService.class));
+
+        long now = System.currentTimeMillis();
+        if (triggerAtMs <= now + DIRECT_TRIGGER_WINDOW_MS) {
+            cancelScheduledAlarm(context);
+            context.stopService(new Intent(context, FeedCountdownService.class));
+
+            long delayMs = Math.max(0L, triggerAtMs - now);
+            final Context appContext = context.getApplicationContext();
+            final String finalTitle = title;
+            final String finalBody = body;
+            pendingDirectRingRunnable = () -> {
+                pendingDirectRingRunnable = null;
+                Intent ringIntent = new Intent(appContext, AlarmRingingService.class);
+                ringIntent.putExtra(AlarmRingingService.EXTRA_TITLE, finalTitle);
+                ringIntent.putExtra(AlarmRingingService.EXTRA_BODY, finalBody);
+                try {
+                    ContextCompat.startForegroundService(appContext, ringIntent);
+                } catch (Exception e) {
+                    Log.w(TAG, "Direct startForegroundService failed, trying startService", e);
+                    try {
+                        appContext.startService(ringIntent);
+                    } catch (Exception fallbackEx) {
+                        Log.e(TAG, "Failed to start AlarmRingingService directly", fallbackEx);
+                    }
+                }
+            };
+            if (delayMs == 0L) {
+                mainHandler.post(pendingDirectRingRunnable);
+            } else {
+                mainHandler.postDelayed(pendingDirectRingRunnable, delayMs);
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("scheduled", true);
+            ret.put("triggerAtMs", triggerAtMs);
+            ret.put("direct", true);
+            call.resolve(ret);
+            return;
+        }
 
         PendingIntent alarmIntent = buildAlarmPendingIntent(context, title, body);
         PendingIntent showIntent = buildShowAppPendingIntent(context);
@@ -121,6 +167,7 @@ public class FeedAlarmPlugin extends Plugin {
     @PluginMethod
     public void cancelFeedAlarm(PluginCall call) {
         Context context = getContext();
+        cancelPendingDirectRing();
         cancelScheduledAlarm(context);
         context.stopService(new Intent(context, FeedCountdownService.class));
         context.stopService(new Intent(context, AlarmRingingService.class));
@@ -133,11 +180,19 @@ public class FeedAlarmPlugin extends Plugin {
     @PluginMethod
     public void stopRinging(PluginCall call) {
         Context context = getContext();
+        cancelPendingDirectRing();
         context.stopService(new Intent(context, AlarmRingingService.class));
 
         JSObject ret = new JSObject();
         ret.put("stopped", true);
         call.resolve(ret);
+    }
+
+    private void cancelPendingDirectRing() {
+        if (pendingDirectRingRunnable != null) {
+            mainHandler.removeCallbacks(pendingDirectRingRunnable);
+            pendingDirectRingRunnable = null;
+        }
     }
 
     @PluginMethod

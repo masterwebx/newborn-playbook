@@ -9,12 +9,14 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
+import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 
 public class FeedCountdownService extends Service {
 
+    private static final String TAG = "FeedCountdownService";
     public static final String CHANNEL_ID = "feed_countdown";
     public static final int NOTIFICATION_ID = 4101;
     public static final String ACTION_STOP = "com.babyguide.app.ACTION_STOP_COUNTDOWN";
@@ -53,10 +55,20 @@ public class FeedCountdownService extends Service {
         }
 
         Notification notification = buildNotification(triggerAtMs, title, body);
-        int serviceType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-            ? ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            : 0;
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+            } catch (Exception e) {
+                Log.w(TAG, "Typed startForeground failed, falling back to untyped startForeground", e);
+                try {
+                    startForeground(NOTIFICATION_ID, notification);
+                } catch (Exception fallbackEx) {
+                    Log.e(TAG, "Fallback startForeground failed", fallbackEx);
+                }
+            }
+        } else {
+            startForeground(NOTIFICATION_ID, notification);
+        }
 
         return START_NOT_STICKY;
     }

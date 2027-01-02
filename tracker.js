@@ -2427,14 +2427,15 @@
           <div class="bt-timer-row">
             ${
               nativeAlarm
-                ? `<button type="button" class="bt-timer-btn is-on" data-action="stop-native-alarm">🔕 Stop Ringing / Cancel Alarm</button>`
-                : ''
-            }
-            <button type="button" class="bt-timer-btn ${
-              pushEnabled ? 'is-on' : ''
-            }" data-action="toggle-push-alerts" aria-pressed="${pushEnabled ? 'true' : 'false'}" ${
-              pushBusy ? 'disabled' : ''
-            }>
+                ? `<button type="button" class="bt-timer-btn is-on" data-action="stop-native-alarm">🔕 Stop / Cancel Alarm</button>
+            <button type="button" id="bt-timer-btn" class="bt-alert-toggle" data-action="download-ics">
+              📅 Calendar Alert (.ics)
+            </button>`
+                : `<button type="button" class="bt-timer-btn ${
+                    pushEnabled ? 'is-on' : ''
+                  }" data-action="toggle-push-alerts" aria-pressed="${pushEnabled ? 'true' : 'false'}" ${
+                    pushBusy ? 'disabled' : ''
+                  }>
               ${pushEnabled ? '🔔 Lock-Screen Alerts: ON' : '🔔 Enable Lock-Screen Alerts'}
             </button>
             ${
@@ -2451,7 +2452,8 @@
               settings.pinnedNotification ? 'is-on' : ''
             }" data-action="toggle-pin-notif" aria-pressed="${settings.pinnedNotification ? 'true' : 'false'}">
               ${settings.pinnedNotification ? '📌 Pinned to Shade' : '📌 Pin to Shade'}
-            </button>
+            </button>`
+            }
           </div>
           <div class="bt-timer-hint">${
             nativeAlarm

@@ -22,7 +22,7 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <button class="brand" id="brandHome" type="button">👶 Welcome Home, Baby</button>
-        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v3.0.0</button>
+        <button class="version-pill" id="openChangelog" type="button" title="View changelog">v3.0.1</button>
       </div>
       <div class="topbar-actions">
         <button class="header-timer-pill" id="headerTimerPill" type="button" hidden title="Jump to Feed Tracker"></button>
@@ -176,7 +176,7 @@
             <p style="margin:8px 0 0;font-size:0.78rem;color:var(--ink-muted)">First install: allow 'Install unknown apps' once. Future updates install in-place.</p>
           </div>
           <div id="androidAppNativeView" hidden>
-            <p class="settings-desc">✅ Running Native Android App (v3.0.0)</p>
+            <p class="settings-desc">✅ Running Native Android App (v3.0.1)</p>
             <div class="settings-actions">
               <a class="btn btn-primary" href="https://github.com/masterwebx/newborn-playbook/releases/latest/download/baby-guide.apk" style="width:100%;text-align:center;text-decoration:none">⬆️ Download Latest .apk Update</a>
             </div>
@@ -648,9 +648,16 @@
       'later': 'Months 2–12+'
     };
 
-    const APP_VERSION = '3.0.0';
+    const APP_VERSION = '3.0.1';
     const VERSION_KEY = 'newborn_playbook_version_v1';
     const CHANGELOG = [
+      {
+        version: '3.0.1',
+        title: 'Native Android Alarm Fixes',
+        items: [
+          'Wired Instant Test to the native Android alarm plugin, hid browser-only Web Push buttons inside the APK, and hardened Android 13–15 notification permissions & foreground services.'
+        ]
+      },
       {
         version: '3.0.0',
         title: 'Native Android App (.apk) with Real Continuous Alarm',
@@ -1822,6 +1829,36 @@
 
     if (testAlarmNowBtn) {
       testAlarmNowBtn.addEventListener('click', async () => {
+        const nativeFeedAlarm = window.Capacitor?.Plugins?.FeedAlarm;
+        if (nativeFeedAlarm) {
+          if (testAlarmTimer) {
+            clearInterval(testAlarmTimer);
+            testAlarmTimer = null;
+          }
+          setTestAlarmButtonsDisabled(true);
+          if (testAlarmStatus) testAlarmStatus.textContent = '⏳ Triggering native test alarm...';
+          try {
+            await nativeFeedAlarm.scheduleFeedAlarm({
+              triggerAtMs: Date.now() + 1500,
+              title: '🍼 Test Feed Alarm!',
+              body: 'Your native Android alarm is ringing!'
+            });
+            if (stopTestAlarmBtn) stopTestAlarmBtn.hidden = false;
+            if (testAlarmStatus) {
+              testAlarmStatus.textContent = '🔔 Native alarm ringing now! Tap Stop Test Alarm below.';
+            }
+          } catch (err) {
+            if (stopTestAlarmBtn) stopTestAlarmBtn.hidden = true;
+            if (testAlarmStatus) {
+              testAlarmStatus.textContent = `⚠️ ${err && err.message ? err.message : 'Could not trigger native test alarm.'}`;
+            }
+          } finally {
+            setTestAlarmButtonsDisabled(false);
+            updatePushDiagLine();
+          }
+          return;
+        }
+
         if (!window.FamilySync?.sendTestPush) {
           if (testAlarmStatus) testAlarmStatus.textContent = '⚠️ Push module is not loaded yet.';
           return;

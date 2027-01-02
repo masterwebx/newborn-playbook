@@ -81,10 +81,20 @@ public class AlarmRingingService extends Service {
         }
 
         Notification notification = buildNotification(title, body);
-        int serviceType = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-            ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-            : 0;
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, serviceType);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } catch (Exception e) {
+                Log.w(TAG, "Typed startForeground failed, falling back to untyped startForeground", e);
+                try {
+                    startForeground(NOTIFICATION_ID, notification);
+                } catch (Exception fallbackEx) {
+                    Log.e(TAG, "Fallback startForeground failed", fallbackEx);
+                }
+            }
+        } else {
+            startForeground(NOTIFICATION_ID, notification);
+        }
 
         startAlarmSound();
         startVibration();
@@ -177,33 +187,35 @@ public class AlarmRingingService extends Service {
 
     private void startAlarmSound() {
         releaseMediaPlayer();
-        Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-        if (alarmUri == null) {
-            alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-        }
-        if (alarmUri == null) {
-            alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-        }
-        if (alarmUri == null) {
-            Log.w(TAG, "No default alarm or ringtone URI available");
-            return;
-        }
+        int[] ringtoneTypes = new int[] {
+            RingtoneManager.TYPE_ALARM,
+            RingtoneManager.TYPE_RINGTONE,
+            RingtoneManager.TYPE_NOTIFICATION
+        };
+        AudioAttributes attrs = new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build();
 
-        try {
-            mediaPlayer = new MediaPlayer();
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build();
-            mediaPlayer.setAudioAttributes(attrs);
-            mediaPlayer.setDataSource(this, alarmUri);
-            mediaPlayer.setLooping(true);
-            mediaPlayer.prepare();
-            mediaPlayer.start();
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to start alarm MediaPlayer", e);
-            releaseMediaPlayer();
+        for (int type : ringtoneTypes) {
+            Uri alarmUri = RingtoneManager.getDefaultUri(type);
+            if (alarmUri == null) {
+                continue;
+            }
+            try {
+                mediaPlayer = new MediaPlayer();
+                mediaPlayer.setAudioAttributes(attrs);
+                mediaPlayer.setDataSource(this, alarmUri);
+                mediaPlayer.setLooping(true);
+                mediaPlayer.prepare();
+                mediaPlayer.start();
+                return;
+            } catch (Exception e) {
+                Log.w(TAG, "Failed to play alarm URI for type " + type + ", trying fallback", e);
+                releaseMediaPlayer();
+            }
         }
+        Log.e(TAG, "No playable alarm, ringtone, or notification URI available");
     }
 
     private void releaseMediaPlayer() {
@@ -233,7 +245,8 @@ public class AlarmRingingService extends Service {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
                 vibrator = vm != null ? vm.getDefaultVibrator() : null;
-            } else {
+            }
+            if (vibrator == null) {
                 vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             }
             if (vibrator == null || !vibrator.hasVibrator()) {
